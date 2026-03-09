@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== SYNCED SITE STYLES ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000000;--bg2:#060606;--bg3:#0a0a0a;--bg4:#0e0e0e;
+  --text:#d4d4d4;--text-dim:#6a6a78;--text-bright:#f0f0f0;
+  --accent:#34d399;--accent2:#2ab886;--accent-dim:rgba(52,211,153,.08);
+  --accent-glow:rgba(52,211,153,.2);
+  --border:#151518;--border2:#1e1e24;
+  --red:#e5484d;--yellow:#e8b820;--blue:#3a1a1e;
+  --mono:'Fragment Mono',monospace;--display:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--mono);background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1.1s step-end infinite}
+
+.site-header{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 1.5rem}
+.logo{font-family:var(--display);font-size:1.03rem;font-weight:700;color:var(--accent);letter-spacing:.03em;display:flex;align-items:center;gap:.5rem}
+.nav-links{display:flex;gap:1.2rem;align-items:center}
+.nav-links a,.nav-links button{color:var(--text-dim);text-decoration:none;font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;transition:color .2s;background:none;border:none;font-family:var(--mono);cursor:pointer}
+.nav-links a:hover,.nav-links button:hover{color:var(--accent)}
+.nav-links .nav-active{color:var(--accent)}
+
+.main-content{max-width:1400px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:1fr 320px;gap:1.5rem}
+.projects-section{min-width:0}
+.thoughts-section{min-width:0}
+.section-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:1rem}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.75rem}
+
+.project-card{background:var(--bg2);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:border-color 0s,box-shadow 0s}
+.project-card:hover,.project-card:focus{border-color:var(--accent);box-shadow:0 0 20px rgba(52,211,153,.04);outline:none}
+.card-image{width:100%;height:160px;overflow:hidden;position:relative}
+.card-image img{width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.85)}
+.project-card:hover .card-image img{transform:scale(1.04);filter:saturate(.8) brightness(.9)}
+.card-image::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg2) 0%,transparent 60%)}
+.card-body{padding:.75rem .85rem .85rem}
+.card-name{font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--text-bright);margin-bottom:.3rem;display:flex;align-items:center;gap:.45rem}
+.card-version{font-size:.75rem;background:var(--accent-dim);color:var(--accent);padding:1px 6px;font-weight:500;letter-spacing:.02em}
+.card-desc{font-size:.92rem;color:var(--text);margin-bottom:.5rem;line-height:1.45}
+.card-footer{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--text-dim);border-top:1px solid var(--border);padding-top:.5rem}
+.card-footer .updated{display:flex;align-items:center;gap:.3rem}
+.card-links{display:flex;gap:.6rem;align-items:center}
+.card-links a{color:var(--accent);text-decoration:none;transition:color .1s;font-size:.8rem;display:flex;align-items:center;gap:.2rem}
+.card-links a:hover,.card-links a:focus{color:var(--text-bright);outline:none}
+.card-arrow{color:var(--accent);transition:transform 0s;font-size:.92rem}
+.project-card:hover .card-arrow{transform:translateX(3px)}
+
+.thought-card{background:var(--bg2);border:1px solid var(--border);padding:.75rem;transition:border-color 0s;cursor:pointer}
+.thought-card:hover,.thought-card:focus{border-color:var(--accent);outline:none}
+.thought-date{font-size:.75rem;color:var(--text-dim);margin-bottom:.3rem;letter-spacing:.05em}
+.thought-title{font-size:.98rem;color:var(--text-bright);margin-bottom:.25rem;font-weight:600}
+.thought-preview{font-size:.86rem;color:var(--text);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.thought-tags{display:flex;gap:.3rem;margin-top:.4rem;flex-wrap:wrap}
+.thought-tag{font-size:.7rem;color:var(--accent);background:var(--accent-dim);padding:1px 5px;letter-spacing:.05em}
+.thought-card-footer{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.7rem;color:var(--text-dim)}
+.thought-card-footer .card-arrow{color:var(--accent);font-size:.8rem;margin-left:auto}
+
+/* Private content */
+.private-blur .card-image img{filter:blur(16px) saturate(0) brightness(.4) !important}
+.private-blur .card-name,.private-blur .card-desc,.private-blur .thought-title,.private-blur .thought-preview{filter:blur(5px);user-select:none}
+.private-blur .card-footer,.private-blur .thought-tags,.private-blur .thought-card-footer{filter:blur(4px);user-select:none}
+.private-blur::after{content:'';position:absolute;inset:0;z-index:1}
+.private-blur{position:relative;cursor:default}
+.private-badge{position:absolute;top:.5rem;right:.5rem;z-index:2;font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);background:var(--bg3);border:1px solid var(--border);padding:2px 6px}
+
+.detail-overlay{position:fixed;inset:0;z-index:200;background:#000000;opacity:0;pointer-events:none;transition:opacity .25s;overflow-y:auto}
+.detail-overlay.active{opacity:1;pointer-events:auto}
+.detail-top{max-width:1400px;margin:0 auto;padding:.75rem 1.5rem .75rem;display:flex;justify-content:flex-end}
+.detail-container{max-width:1400px;margin:0 auto;padding:0 1.5rem 1.5rem;display:grid;grid-template-columns:190px 1fr 190px;gap:1.5rem}
+.detail-container.thought-detail{grid-template-columns:190px 1fr 190px}
+.detail-close{position:fixed;top:.75rem;right:calc(max((100vw - 1400px)/2, 0px) + 1.5rem);background:var(--bg3);border:1px solid var(--border);color:var(--text-dim);width:30px;height:30px;cursor:pointer;display:grid;place-items:center;font-size:.92rem;font-family:var(--mono);z-index:210;transition:border-color .2s,color .2s;padding:0;margin:0;line-height:0;box-sizing:border-box}
+.detail-close:hover{border-color:var(--red);color:var(--red)}
+.detail-close:focus{outline:none}
+
+.detail-nav{position:sticky;top:1.4rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0;margin-top:6.65rem}
+.detail-nav-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:.5rem;text-align:right}
+.detail-nav-item{display:block;padding:.35rem 0;font-size:.86rem;color:var(--text-dim);cursor:pointer;transition:color 0s;text-decoration:none;border:none;background:none;font-family:var(--mono);width:100%;text-align:right}
+.detail-nav-item:hover{color:var(--accent)}
+.detail-nav-item.active{color:var(--text-bright)}
+.detail-nav-date{font-size:.7rem;color:var(--text-dim);opacity:.5}
+
+.thought-detail-content{min-width:0;overflow:hidden;padding:.5rem 0}
+.thought-detail-content .thought-hero-title{font-family:var(--display);font-size:1.5rem;color:var(--text-bright);margin-bottom:.25rem}
+.thought-detail-content .thought-hero-date{font-size:.8rem;color:var(--text-dim);margin-bottom:1.25rem}
+.thought-detail-content .thought-block-text{font-size:.94rem;color:var(--text);line-height:1.7;margin-bottom:1rem}
+.thought-detail-content .thought-block-heading{font-family:var(--display);font-size:1.3rem;color:var(--text-bright);font-weight:700;margin:1.5rem 0 .6rem;scroll-margin-top:1rem}
+.thought-detail-content .thought-block-subheading{font-family:var(--display);font-size:1.15rem;color:var(--text-bright);font-weight:400;margin:1.2rem 0 .5rem;scroll-margin-top:1rem}
+.thought-detail-content .thought-block-image{margin:.75rem 1rem;overflow:hidden;cursor:pointer;position:relative;max-width:calc(100% - 2rem)}
+.thought-detail-content .thought-block-image img{width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2);filter:saturate(.7) brightness(.8)}
+.thought-detail-content .thought-block-image:hover img{filter:saturate(.8) brightness(.85)}
+.thought-detail-content .thought-block-file{display:flex;align-items:center;gap:.5rem;padding:.6rem .75rem;background:var(--bg3);border:1px solid var(--border);margin-bottom:.75rem;font-size:.86rem;text-decoration:none;color:var(--text-dim);transition:border-color .15s}
+.thought-detail-content .thought-block-file:hover{border-color:var(--accent)}
+.thought-detail-content .thought-block-file .file-icon{color:var(--accent);font-size:.98rem}
+.thought-detail-content .thought-block-file .file-name{color:var(--text-bright);flex:1}
+.thought-detail-content .thought-block-file .file-size{font-size:.75rem;color:var(--text-dim)}
+.thought-detail-content .thought-block-file .file-dl{color:var(--accent);font-size:.75rem}
+.code-wrapper{position:relative;margin:.75rem 1rem;overflow:hidden;border:1px solid var(--border);max-width:calc(100% - 2rem)}
+.code-toolbar{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:.25rem .6rem;border-bottom:1px solid var(--border)}
+.code-lang-label{font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em}
+pre.code-block{background:rgba(0,0,0,.6);padding:.65rem;margin:0;overflow-x:auto;font-size:.9rem;line-height:1.6;tab-size:2}
+pre.code-block code{font-family:var(--mono);color:var(--text-bright)}
+
+.toc-panel{position:sticky;top:1rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0}
+.toc-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:.5rem}
+.toc-item{display:block;padding:.25rem 0;font-size:.83rem;color:var(--text-dim);cursor:pointer;transition:color 0s;text-decoration:none;border:none;background:none;font-family:var(--mono);width:100%;text-align:left}
+.toc-item:hover{color:var(--accent)}
+.toc-item.is-heading{font-weight:600;color:var(--text-bright)}
+.toc-item.is-sub{padding-left:0;font-weight:400;color:var(--text-dim)}
+.sidebar-downloads{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.sidebar-dl-item{display:flex;align-items:center;justify-content:space-between;padding:.3rem 0;font-size:.8rem;color:var(--accent);text-decoration:none;transition:color 0s}
+.sidebar-dl-item:hover{color:var(--text-bright)}
+.sidebar-dl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-dl-size{font-size:.7rem;color:var(--text-dim);flex-shrink:0;margin-left:.4rem}
+
+.timeline-panel{position:sticky;top:1rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0;margin-top:6.35rem}
+.timeline-header{font-family:var(--display);font-size:1.1rem;color:var(--text-bright);margin-bottom:.15rem}
+.timeline-sub{font-size:.8rem;color:var(--text);margin-bottom:.6rem;line-height:1.4}
+.timeline-links{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.timeline-link{color:var(--accent);text-decoration:none;font-size:.8rem}
+.timeline-track{position:relative;padding-left:1.25rem}
+.timeline-track::before{content:'';position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--border)}
+.timeline-item{position:relative;padding:.35rem 0;cursor:pointer}
+.timeline-item::before{content:'';position:absolute;left:-1.25rem;top:50%;transform:translate(0,-50%);width:7px;height:7px;border:1.5px solid var(--border2);background:var(--bg);z-index:1}
+.timeline-item:hover::before,.timeline-item.active::before{border-color:var(--accent);background:var(--accent);box-shadow:0 0 8px var(--accent-glow)}
+.timeline-item .tl-label{font-size:.92rem;font-weight:600;color:var(--text-dim)}
+.timeline-item .tl-date{font-size:.75rem;color:var(--text-dim);opacity:.4}
+.timeline-item:hover .tl-label,.timeline-item.active .tl-label{color:var(--accent)}
+.timeline-item.active .tl-label{color:var(--text-bright)}
+.timeline-item.is-thought::before{width:5px;height:5px;border-radius:50%;border-color:var(--border)}
+.timeline-item.is-thought .tl-label{font-size:.8rem;font-weight:400;font-style:italic}
+
+.content-panel{padding:.5rem 0;min-width:0;overflow:hidden}
+.content-panel-header{margin-bottom:1.25rem}
+.content-panel-header h2{font-family:var(--display);font-size:1.5rem;color:var(--text-bright);margin-bottom:.15rem}
+.content-panel-header .version-tag{font-size:.92rem;color:var(--accent);margin-bottom:.25rem}
+.content-panel-header .release-date{font-size:.8rem;color:var(--text-dim)}
+.entry-block{margin-bottom:1rem;padding:.85rem;background:var(--bg3);border:1px solid var(--border)}
+.entry-block h3{font-size:1rem;color:var(--text-bright);margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
+.entry-block h3 .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;padding:1px 5px;font-weight:700}
+.tag-feat{background:rgba(52,211,153,.1);color:var(--accent)}
+.tag-fix{background:rgba(255,48,80,.1);color:var(--red)}
+.tag-perf{background:rgba(58,26,30,.3);color:var(--blue)}
+.tag-break{background:rgba(232,184,32,.1);color:var(--yellow)}
+.entry-block p{font-size:.94rem;color:var(--text);line-height:1.55;margin-bottom:.5rem}
+.entry-image{margin:.5rem 1rem;overflow:hidden;position:relative;max-width:calc(100% - 2rem)}
+.entry-image img{width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2);filter:saturate(.7) brightness(.8)}
+.thought-inline{margin-bottom:1rem;padding:.65rem .85rem;background:var(--bg2);border-left:2px solid var(--accent-dim)}
+.thought-inline .thought-inline-date{font-size:.75rem;color:var(--text-dim);margin-bottom:.2rem}
+.thought-inline .thought-inline-text{font-size:.9rem;color:var(--text);line-height:1.5;font-style:italic}
+
+.site-footer{max-width:1400px;margin:0 auto;padding:1rem 1.5rem;border-top:1px solid var(--border);text-align:center;font-size:.78rem;color:var(--text-dim)}
+
+/* Invite management panel */
+.invites-panel{max-width:1400px;margin:0 auto;padding:1.5rem;display:none}
+.invites-panel.active{display:block}
+.invite-row{display:flex;align-items:center;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.invite-row .invite-code{color:var(--accent);font-weight:600;min-width:100px}
+.invite-row .invite-label{color:var(--text);flex:1}
+.invite-row .invite-uses{color:var(--text-dim);font-size:.75rem}
+.invite-row .invite-revoke{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:.7rem;padding:2px 8px;cursor:pointer;transition:all .15s}
+.invite-row .invite-revoke:hover{border-color:var(--red);color:var(--red)}
+.invite-create{display:flex;gap:.5rem;margin-bottom:1rem;align-items:center}
+.invite-create input{background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.8rem;padding:.35rem .6rem}
+.invite-create input:focus{border-color:var(--accent);outline:none}
+.invite-create input::placeholder{color:var(--text-dim);opacity:.4}
+.invite-create button{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.78rem;padding:.35rem .8rem;cursor:pointer}
+.invite-create button:hover{background:rgba(52,211,153,.15)}
+.lock-toggle{background:none;border:1px solid var(--border);color:var(--text-dim);font-size:.75rem;padding:2px 6px;cursor:pointer;transition:all .15s;line-height:1}
+.lock-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.lock-toggle.locked{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.block-lock{position:absolute;top:0;right:0;background:none;border:none;color:var(--text-dim);font-size:.65rem;cursor:pointer;opacity:0;transition:opacity .15s;padding:2px}
+.block-wrap:hover .block-lock{opacity:.4}
+.block-lock:hover,.block-lock.locked{opacity:1!important;color:var(--accent)}
+.tl-lock{margin-left:.3rem;font-size:.6rem}
+.proj-link-fields{display:flex;flex-direction:column;gap:.3rem;margin:.4rem 0}
+.proj-link-input{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.75rem;padding:.3rem .5rem;width:100%;outline:none}
+.proj-link-input:focus{border-color:var(--accent)}
+.proj-link-input::placeholder{color:var(--text-dim)}
+.sidebar-lock-status{font-size:.72rem;color:var(--accent);border:1px solid var(--accent);padding:3px 8px;margin-bottom:.6rem;text-align:center}
+.sidebar-lock-status.partial{color:var(--text-dim);border-color:var(--border)}
+
+/* ===== EDITOR-ONLY STYLES ===== */
+/* Editable highlights */
+[contenteditable]{outline:none;cursor:text}
+[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--border2)}
+[contenteditable]:focus{box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
+[contenteditable]:empty::before{content:attr(data-ph);color:var(--text-dim);opacity:.4;pointer-events:none}
+
+/* Block hover controls */
+.block-wrap{position:relative}
+.block-wrap:hover>.block-controls{opacity:1}
+.block-controls{position:absolute;left:-32px;top:0;display:flex;flex-direction:column;gap:2px;opacity:0;transition:opacity .1s;z-index:10}
+.block-ctrl{background:none;border:none;color:var(--text-dim);font-family:var(--mono);font-size:.7rem;cursor:pointer;padding:2px;width:20px;height:20px;display:grid;place-items:center;transition:color .1s}
+.block-ctrl:hover{color:var(--accent)}
+.block-ctrl.del:hover{color:var(--red)}
+.block-ctrl.drag{cursor:grab}
+.block-ctrl.drag:active{cursor:grabbing}
+
+/* Slash menu */
+.slash-menu{position:fixed;background:var(--bg3);border:1px solid var(--border2);padding:.3rem 0;min-width:200px;z-index:500;box-shadow:0 8px 30px rgba(0,0,0,.7)}
+.slash-item{display:flex;align-items:center;gap:.6rem;padding:.4rem .8rem;font-size:.78rem;color:var(--text);cursor:pointer}
+.slash-item:hover,.slash-item.active{background:var(--accent-dim);color:var(--accent)}
+.slash-item .si-icon{width:22px;text-align:center;color:var(--text-dim);font-size:.72rem}
+.slash-item:hover .si-icon,.slash-item.active .si-icon{color:var(--accent)}
+.slash-item .si-hint{margin-left:auto;font-size:.6rem;color:var(--text-dim)}
+
+/* Add block zone */
+.add-block-zone{padding:.5rem 0;opacity:0;transition:opacity .15s;text-align:center}
+.thought-detail-content:hover .add-block-zone{opacity:1}
+.add-block-btn{background:none;border:1px dashed var(--border2);color:var(--text-dim);font-family:var(--mono);font-size:.7rem;padding:.3rem 1rem;cursor:pointer;transition:all .1s}
+.add-block-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Inline editable image - show URL input on hover */
+.img-url-bar{display:flex;gap:.3rem;margin-top:.3rem}
+.img-url-bar input{flex:1;background:rgba(0,0,0,.85);border:1px solid var(--border2);color:var(--text-bright);font-family:var(--mono);font-size:.7rem;padding:.25rem .5rem}
+.img-url-bar input:focus{border-color:var(--accent);outline:none}
+
+/* Editor save bar */
+.save-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:.5rem 1.5rem;display:flex;justify-content:center;gap:.75rem;z-index:300;transform:translateY(100%);transition:transform .2s}
+.save-bar.show{transform:translateY(0)}
+.save-btn{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.78rem;padding:.4rem 1.2rem;cursor:pointer}
+.save-btn:hover{background:rgba(52,211,153,.15)}
+.build-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;padding:.4rem 1.2rem;cursor:pointer}
+.build-btn:hover{border-color:var(--accent);color:var(--accent)}
+.discard-btn{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:.78rem;padding:.4rem 1.2rem;cursor:pointer}
+.discard-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* Toast */
+.toast{position:fixed;bottom:4rem;right:1.5rem;background:var(--bg3);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.75rem;padding:.5rem 1rem;opacity:0;transform:translateY(10px);transition:all .2s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Editable card overlay */
+.card-edit-overlay{position:absolute;top:4px;right:4px;opacity:0;transition:opacity .1s;z-index:5}
+.project-card:hover .card-edit-overlay,.thought-card:hover .card-edit-overlay{opacity:1}
+.card-edit-btn{background:rgba(0,0,0,.8);border:1px solid var(--border);color:var(--accent);font-family:var(--mono);font-size:.65rem;padding:2px 8px;cursor:pointer;backdrop-filter:blur(8px)}
+.card-edit-btn:hover{border-color:var(--accent)}
+
+/* New item buttons */
+.new-card{background:var(--bg2);border:2px dashed var(--border2);display:grid;place-items:center;min-height:100px;cursor:pointer;transition:all .15s}
+.new-card:hover{border-color:var(--accent)}
+.new-card span{color:var(--text-dim);font-size:.82rem}
+.new-card:hover span{color:var(--accent)}
+
+/* Code block editable */
+.code-block-edit{background:rgba(0,0,0,.6);padding:.65rem;margin:0;overflow-x:auto;font-size:.9rem;line-height:1.6;tab-size:2;font-family:var(--mono);color:var(--text-bright);border:none;width:100%;min-height:60px;resize:vertical;field-sizing:content}
+.code-block-edit:focus{outline:1px solid rgba(52,211,153,.3)}
+.code-lang-input{background:none;border:1px solid var(--border);color:var(--accent);font-family:var(--mono);font-size:.72rem;padding:.1rem .4rem;width:80px;text-transform:uppercase;letter-spacing:.1em}
+.code-lang-input:focus{border-color:var(--accent);outline:none}
+
+/* Download item editable */
+.dl-edit-item{display:flex;gap:.3rem;align-items:center;padding:.2rem 0}
+.dl-edit-item input{background:none;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.72rem;padding:.15rem .3rem;flex:1}
+.dl-edit-item input:focus{border-color:var(--accent);outline:none}
+.dl-edit-item .dl-sz{width:60px;flex:0}
+.dl-rm{background:none;border:none;color:var(--text-dim);font-family:var(--mono);cursor:pointer;font-size:.7rem}
+.dl-rm:hover{color:var(--red)}
+
+/* Dragging state */
+.block-wrap.dragging{opacity:.3}
+.block-wrap.drag-over{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Meta editing area for thoughts (tags, links) */
+.meta-edit-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;align-items:center}
+.tag-rm{background:none;border:none;color:var(--accent);font-family:var(--mono);font-size:.6rem;cursor:pointer;opacity:.5;padding:0 2px}
+.tag-rm:hover{opacity:1}
+.tag-add-input{background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.7rem;padding:1px 6px;width:80px}
+.tag-add-input:focus{border-color:var(--accent);outline:none}
+
+/* Media upload */
+.img-upload-bar{display:flex;gap:.3rem;align-items:center;margin-top:.3rem}
+.img-upload-bar label{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.68rem;padding:.2rem .5rem;cursor:pointer;white-space:nowrap}
+.img-upload-bar label:hover{background:var(--accent-glow)}
+.img-upload-bar input[type="file"]{display:none}
+.img-uploading{font-size:.68rem;color:var(--text-dim);padding:.2rem .5rem}
+.media-video{width:100%;max-height:400px;background:#000;margin-bottom:.3rem}
+
+/* AI rewrite context menu */
+.ai-menu{position:fixed;z-index:500;background:var(--bg3);border:1px solid var(--border2);padding:.25rem 0;min-width:160px;box-shadow:0 4px 20px rgba(0,0,0,.6)}
+.ai-menu-item{display:block;width:100%;padding:.4rem .75rem;background:none;border:none;color:var(--text);font-family:var(--mono);font-size:.78rem;cursor:pointer;text-align:left}
+.ai-menu-item:hover{background:var(--accent-dim);color:var(--accent)}
+.ai-menu-sep{height:1px;background:var(--border);margin:.2rem 0}
+.ai-prompt-bar{position:fixed;bottom:0;left:0;right:0;z-index:500;background:var(--bg3);border-top:1px solid var(--border2);padding:.5rem 1rem;display:flex;gap:.5rem;align-items:center}
+.ai-prompt-bar input{flex:1;background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.82rem;padding:.4rem .6rem}
+.ai-prompt-bar input:focus{border-color:var(--accent);outline:none}
+.ai-prompt-bar button{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.78rem;padding:.4rem .8rem;cursor:pointer}
+.ai-prompt-bar button:hover{background:var(--accent-glow)}
+.ai-prompt-bar .ai-cancel{border-color:var(--border);color:var(--text-dim)}
+.ai-thinking{color:var(--accent);font-size:.72rem;animation:blink 1s step-end infinite}
+
+/* Setup screen */
+.setup-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:grid;place-items:center}
+.setup-box{max-width:480px;width:100%;padding:2rem}
+.setup-box h2{font-family:var(--display);color:var(--accent);font-size:1.2rem;margin-bottom:1.5rem}
+.setup-box label{display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;margin-top:1rem}
+.setup-box input{width:100%;background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.82rem;padding:.5rem .6rem}
+.setup-box input:focus{border-color:var(--accent);outline:none}
+.setup-box .setup-hint{font-size:.68rem;color:var(--text-dim);margin-top:.2rem}
+.setup-box button{margin-top:1.5rem;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.82rem;padding:.5rem 1.5rem;cursor:pointer;width:100%}
+.setup-box button:hover{background:var(--accent-glow)}
+.setup-box .setup-skip{margin-top:.5rem;background:none;border:1px solid var(--border);color:var(--text-dim)}
+
+@media(max-width:768px){
+  .main-content{grid-template-columns:1fr}
+  .detail-container,.detail-container.thought-detail{grid-template-columns:1fr}
+  .block-controls{left:-24px}
+}
+</style>
+</head>
+<body>
+
+<!-- Setup screen (first run) -->
+<div class="setup-screen" id="setupScreen" style="display:none">
+  <div class="setup-box">
+    <h2>~/changelog setup</h2>
+    <p style="font-size:.82rem;color:var(--text);margin-bottom:.5rem">Configure your API endpoints. These are stored in your browser only.</p>
+    <label>Site URL</label>
+    <input type="text" id="setupWorkerUrl" placeholder="https://log.yourdomain.com">
+    <div class="setup-hint">your deployed site URL (Pages Functions handle the API)</div>
+    <label>Admin Key</label>
+    <input type="password" id="setupAdminKey" placeholder="your admin key secret">
+    <div class="setup-hint">matches ADMIN_KEY secret in your Cloudflare Pages settings</div>
+    <button onclick="finishSetup()">Save &amp; start</button>
+    <button class="setup-skip" onclick="finishSetup(true)">Skip — I'll configure later</button>
+  </div>
+</div>
+
+<!-- Same header as site, but with editor controls -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">~/changelog<span class="blink">_</span></div>
+    <nav class="nav-links">
+      <a href="#" onclick="event.preventDefault();showView('content')" id="navContent" class="nav-active">Content</a>
+      <a href="#" onclick="event.preventDefault();showView('invites')" id="navInvites">Invites</a>
+      <a href="#" onclick="event.preventDefault();showView('settings')" id="navSettings">Settings</a>
+      <button onclick="buildSite()" style="color:var(--accent)">Build</button>
+    </nav>
+  </div>
+</header>
+
+<div class="main-content">
+  <section class="projects-section" id="projects">
+    <div class="section-label">// projects</div>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </section>
+  <section class="thoughts-section" id="thoughts">
+    <div class="section-label">// thoughts</div>
+    <div id="thoughtsList"></div>
+  </section>
+</div>
+
+<!-- Invites panel -->
+<div class="invites-panel" id="invitesPanel">
+  <div class="section-label">// invite codes</div>
+  <div class="invite-create">
+    <input type="text" id="inviteLabel" placeholder="label (e.g. john)">
+    <input type="text" id="inviteAccess" placeholder="access tiers (e.g. team, * for all)" style="width:220px">
+    <input type="number" id="inviteMaxUses" placeholder="max uses" style="width:100px" value="1" min="0">
+    <button onclick="createInvite()">create</button>
+  </div>
+  <div id="invitesList"></div>
+</div>
+
+<!-- Settings panel -->
+<div class="invites-panel" id="settingsPanel">
+  <div class="section-label">// api configuration</div>
+  <div style="max-width:500px">
+    <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;margin-top:.5rem">Worker URL</label>
+    <input type="text" id="settingsWorkerUrl" placeholder="https://log.yourdomain.com" style="width:100%;background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.82rem;padding:.4rem .6rem">
+    <div style="font-size:.68rem;color:var(--text-dim);margin-top:.2rem">your deployed site URL (Pages Functions handle the API)</div>
+
+    <label style="display:block;font-size:.78rem;color:var(--text-dim);margin-bottom:.3rem;margin-top:1rem">Admin Key</label>
+    <input type="password" id="adminKeyInput" placeholder="admin key" style="width:100%;background:none;border:1px solid var(--border);color:var(--text-bright);font-family:var(--mono);font-size:.82rem;padding:.4rem .6rem">
+    <div style="font-size:.68rem;color:var(--text-dim);margin-top:.2rem">matches ADMIN_KEY secret in your Cloudflare Pages settings</div>
+
+    <button onclick="saveSettings()" style="margin-top:1rem;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.82rem;padding:.4rem 1rem;cursor:pointer">save settings</button>
+    <div style="font-size:.68rem;color:var(--text-dim);margin-top:.5rem">stored in browser localStorage only — AI rewrite uses the LLM configured in your Cloudflare Pages settings</div>
+
+    <div style="margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <div class="section-label">// cloudflare pages setup</div>
+      <div style="font-size:.72rem;color:var(--text-dim);line-height:1.6;margin:.5rem 0">
+        In your Cloudflare Pages project, go to <span style="color:var(--text-bright)">Settings → Functions</span> and configure:<br>
+        &bull; <span style="color:var(--text)">KV namespace binding</span> — bind <span style="color:var(--accent)">PRIVATE_DATA</span> to your KV namespace<br>
+        &bull; <span style="color:var(--text)">R2 bucket binding</span> — bind <span style="color:var(--accent)">PRIVATE_FILES</span> to your R2 bucket (for private downloads)<br>
+        &bull; <span style="color:var(--text)">Environment variables</span> — set <span style="color:var(--accent)">LLM_URL</span>, <span style="color:var(--accent)">LLM_MODEL</span>, <span style="color:var(--accent)">LLM_MAX_TOKENS</span><br>
+        &bull; <span style="color:var(--text)">Secrets</span> — set <span style="color:var(--accent)">LLM_API_KEY</span> and <span style="color:var(--accent)">ADMIN_KEY</span>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <div class="section-label">// framework updates</div>
+      <div id="updateStatus" style="font-size:.78rem;color:var(--text-dim);margin:.5rem 0"></div>
+      <div style="display:flex;gap:.5rem">
+        <button onclick="checkUpdate()" style="background:none;border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;padding:.35rem .8rem;cursor:pointer">check for updates</button>
+        <button onclick="runUpdate()" id="updateBtn" style="display:none;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.78rem;padding:.35rem .8rem;cursor:pointer">update now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail overlay -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-top">
+    <button class="detail-close" id="detailClose">&#215;</button>
+  </div>
+  <div class="detail-container" id="detailContainer">
+    <nav class="detail-nav" id="detailNav"></nav>
+    <main class="content-panel" id="contentPanel"></main>
+    <aside class="timeline-panel" id="timelinePanel"></aside>
+  </div>
+</div>
+
+<div class="save-bar" id="saveBar">
+  <button class="save-btn" onclick="saveAll()">Save changes</button>
+  <button class="build-btn" onclick="buildSite()">Build index.html</button>
+  <button class="discard-btn" onclick="discardChanges()">Discard</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let projects = [];
+let thoughts = [];
+let dirty = false;
+let activeView = null; // {type:'project'|'thought', data:{...}}
+let slashMenu = null;
+
+// ---- Setup / Config ----
+function getConfig(key) { return localStorage.getItem('_cfg_' + key) || ''; }
+function setConfig(key, val) { localStorage.setItem('_cfg_' + key, val); }
+
+function checkFirstRun() {
+  if (!getConfig('worker_url') && !getConfig('setup_done')) {
+    document.getElementById('setupScreen').style.display = '';
+  }
+}
+
+function finishSetup(skip) {
+  if (!skip) {
+    const url = document.getElementById('setupWorkerUrl').value.trim();
+    const key = document.getElementById('setupAdminKey').value.trim();
+    if (url) setConfig('worker_url', url);
+    if (key) setConfig('admin_key', key);
+  }
+  setConfig('setup_done', '1');
+  document.getElementById('setupScreen').style.display = 'none';
+  fillSettingsForm();
+}
+
+function fillSettingsForm() {
+  document.getElementById('settingsWorkerUrl').value = getConfig('worker_url');
+  document.getElementById('adminKeyInput').value = getConfig('admin_key');
+}
+
+function saveSettings() {
+  setConfig('worker_url', document.getElementById('settingsWorkerUrl').value.trim());
+  setConfig('admin_key', document.getElementById('adminKeyInput').value.trim());
+  toast('settings saved');
+}
+
+async function checkUpdate() {
+  const status = document.getElementById('updateStatus');
+  status.textContent = 'checking...';
+  try {
+    const res = await api('/api/update/check');
+    if (res.error) { status.textContent = res.error; return; }
+    status.innerHTML = 'latest: <span style="color:var(--text-bright)">' + esc(res.latest_message) + '</span> (' + res.latest_sha + ', ' + new Date(res.latest_date).toLocaleDateString() + ')';
+    document.getElementById('updateBtn').style.display = '';
+  } catch (e) { status.textContent = 'failed to check'; }
+}
+
+async function runUpdate() {
+  if (!confirm('This will overwrite framework files (index.html, manager, functions). Your content and settings are safe. Continue?')) return;
+  const status = document.getElementById('updateStatus');
+  status.textContent = 'updating...';
+  try {
+    const res = await api('/api/update', { method: 'POST' });
+    if (res.error) { status.textContent = 'error: ' + res.error; return; }
+    status.innerHTML = 'updated ' + res.updated.length + ' files: ' + res.updated.map(f => '<span style="color:var(--accent)">' + esc(f) + '</span>').join(', ');
+    document.getElementById('updateBtn').style.display = 'none';
+    if (res.restart_required) {
+      status.innerHTML += '<br><span style="color:var(--yellow)">restart the manager to apply changes</span>';
+    }
+    toast('updated');
+  } catch (e) { status.textContent = 'update failed'; }
+}
+
+// ---- API ----
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: {'Content-Type':'application/json'},
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return res.json();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function markDirty() {
+  dirty = true;
+  document.getElementById('saveBar').classList.add('show');
+}
+
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ---- Load all data ----
+async function loadAll() {
+  [projects, thoughts] = await Promise.all([api('/api/projects'), api('/api/thoughts')]);
+  thoughts.sort((a, b) => b.date.localeCompare(a.date));
+  renderLanding();
+}
+
+// ---- Landing page (looks exactly like site) ----
+function renderLanding() {
+  const grid = document.getElementById('projectsGrid');
+  grid.innerHTML = '';
+  projects.forEach((proj, i) => {
+    const card = document.createElement('div');
+    card.className = 'project-card';
+    card.style.opacity = '1';
+    card.innerHTML =
+      '<div class="card-image">' + (proj.image ? '<img src="'+esc(proj.image)+'" alt="'+esc(proj.name)+'">' : '') + '</div>' +
+      '<div class="card-body">' +
+        '<div class="card-name">' + esc(proj.name) + ' <span class="card-version">' + esc(proj.latestVersion) + '</span></div>' +
+        '<div class="card-desc">' + esc(proj.desc) + '</div>' +
+        '<div class="card-footer"><span class="updated">' + (proj.updated||'') + '</span><span class="card-arrow">-&gt;</span></div>' +
+      '</div>';
+    card.addEventListener('click', () => openProjectDetail(proj));
+    grid.appendChild(card);
+  });
+
+  // Add "new project" card
+  const newCard = document.createElement('div');
+  newCard.className = 'new-card';
+  newCard.innerHTML = '<span>+ new project</span>';
+  newCard.addEventListener('click', createProject);
+  grid.appendChild(newCard);
+
+  // Thoughts
+  const tl = document.getElementById('thoughtsList');
+  tl.innerHTML = '';
+  thoughts.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'thought-card';
+    card.innerHTML =
+      '<div class="thought-date">' + t.date + '</div>' +
+      (t.title ? '<div class="thought-title">' + esc(t.title) + '</div>' : '') +
+      '<div class="thought-preview">' + esc(t.body) + '</div>' +
+      (t.tags && t.tags.length ? '<div class="thought-tags">' + t.tags.map(tg => '<span class="thought-tag">' + esc(tg) + '</span>').join('') + '</div>' : '');
+    card.addEventListener('click', () => openThoughtDetail(t));
+    tl.appendChild(card);
+  });
+
+  // Add "new thought" card
+  const newThought = document.createElement('div');
+  newThought.className = 'thought-card new-card';
+  newThought.style.padding = '.75rem';
+  newThought.innerHTML = '<span>+ new thought</span>';
+  newThought.addEventListener('click', createThought);
+  tl.appendChild(newThought);
+}
+
+// ---- Create new items ----
+async function createProject() {
+  const name = prompt('Project name:');
+  if (!name) return;
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const proj = await api('/api/projects', {method:'POST', body:{id, name, desc:'', image:'', github:'', timeline:[]}});
+  projects.push(proj);
+  renderLanding();
+  openProjectDetail(proj);
+  toast('project created');
+}
+
+async function createThought() {
+  const title = prompt('Title:');
+  if (!title) return;
+  const t = await api('/api/thoughts', {method:'POST', body:{title, tags:[], content:[{type:'text', value:''}]}});
+  thoughts.unshift(t);
+  renderLanding();
+  openThoughtDetail(t);
+  toast('thought created');
+}
+
+// ==================================================================
+// THOUGHT DETAIL (WYSIWYG)
+// ==================================================================
+function openThoughtDetail(thought) {
+  activeView = {type:'thought', data: JSON.parse(JSON.stringify(thought))};
+  const overlay = document.getElementById('detailOverlay');
+  const container = document.getElementById('detailContainer');
+  container.classList.add('thought-detail');
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  renderThoughtNav();
+  renderThoughtContent();
+  renderThoughtSidebar();
+}
+
+function renderThoughtNav() {
+  const nav = document.getElementById('detailNav');
+  const t = activeView.data;
+  let html = '<div class="detail-nav-label">// thoughts</div>';
+  thoughts.forEach(th => {
+    html += '<button class="detail-nav-item' + (th.id === t.id ? ' active' : '') + '" data-id="' + th.id + '">' +
+      esc(th.title || th.date) + '<div class="detail-nav-date">' + th.date + '</div></button>';
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.detail-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const th = thoughts.find(x => x.id === btn.dataset.id);
+      if (th) { closeDetail(); setTimeout(() => openThoughtDetail(th), 50); }
+    });
+  });
+}
+
+function renderThoughtContent() {
+  const t = activeView.data;
+  const panel = document.getElementById('contentPanel');
+  panel.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'thought-detail-content';
+
+  // Title - editable
+  const titleEl = document.createElement('div');
+  titleEl.className = 'thought-hero-title';
+  titleEl.contentEditable = true;
+  titleEl.dataset.ph = 'Untitled';
+  titleEl.textContent = t.title || '';
+  titleEl.addEventListener('input', () => { t.title = titleEl.textContent; markDirty(); });
+  wrap.appendChild(titleEl);
+
+  // Date - editable
+  const dateRow = document.createElement('div');
+  dateRow.className = 'thought-hero-date';
+  const dateInput = document.createElement('input');
+  dateInput.type = 'date';
+  dateInput.value = t.date || '';
+  dateInput.style.cssText = 'background:none;border:1px solid transparent;color:var(--text-dim);font-family:var(--mono);font-size:.8rem;padding:0';
+  dateInput.addEventListener('focus', () => { dateInput.style.borderColor = 'var(--border)'; });
+  dateInput.addEventListener('blur', () => { dateInput.style.borderColor = 'transparent'; });
+  dateInput.addEventListener('change', () => { t.date = dateInput.value; markDirty(); });
+  dateRow.appendChild(dateInput);
+  wrap.appendChild(dateRow);
+
+  // Lock toggle for whole thought
+  const thoughtLock = document.createElement('button');
+  thoughtLock.className = 'lock-toggle' + (t.access ? ' locked' : '');
+  thoughtLock.textContent = t.access ? '\u{1f512}' : '\u{25CB}';
+  thoughtLock.title = t.access ? 'private' : 'public';
+  thoughtLock.addEventListener('click', () => {
+    t.access = t.access ? undefined : 'private';
+    markDirty();
+    thoughtLock.textContent = t.access ? '\u{1f512}' : '\u{25CB}';
+    thoughtLock.title = t.access ? 'private' : 'public';
+    thoughtLock.classList.toggle('locked', !!t.access);
+    renderThoughtSidebar();
+  });
+  wrap.appendChild(thoughtLock);
+
+  // Tags + links row
+  const metaRow = document.createElement('div');
+  metaRow.className = 'meta-edit-row';
+  metaRow.id = 'metaRow';
+  renderMetaTags(metaRow, t);
+  wrap.appendChild(metaRow);
+
+  // Content blocks
+  const blocksContainer = document.createElement('div');
+  blocksContainer.id = 'blocksContainer';
+  wrap.appendChild(blocksContainer);
+  renderBlocks(blocksContainer, t);
+
+  panel.appendChild(wrap);
+  panel.style.display = '';
+}
+
+function renderMetaTags(container, t) {
+  container.innerHTML = '';
+  (t.tags || []).forEach((tag, i) => {
+    const span = document.createElement('span');
+    span.className = 'thought-tag';
+    span.innerHTML = esc(tag) + '<button class="tag-rm" data-i="'+i+'">&times;</button>';
+    span.querySelector('.tag-rm').addEventListener('click', () => {
+      t.tags.splice(i, 1);
+      markDirty();
+      renderMetaTags(container, t);
+    });
+    container.appendChild(span);
+  });
+  // Add tag button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'thought-tag';
+  addBtn.style.cssText = 'cursor:pointer;border:1px dashed var(--border2);background:none';
+  addBtn.textContent = '+';
+  addBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.className = 'tag-add-input';
+    input.placeholder = 'tag';
+    addBtn.replaceWith(input);
+    input.focus();
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        t.tags = t.tags || [];
+        t.tags.push(input.value.trim().toLowerCase());
+        markDirty();
+        renderMetaTags(container, t);
+      }
+      if (e.key === 'Escape') renderMetaTags(container, t);
+    });
+    input.addEventListener('blur', () => renderMetaTags(container, t));
+  });
+  container.appendChild(addBtn);
+
+  // Links
+  (t.links || []).forEach((l, i) => {
+    const a = document.createElement('span');
+    a.className = 'timeline-link';
+    a.style.fontSize = '.75rem';
+    a.innerHTML = esc(l.label) + '<button class="tag-rm" data-i="'+i+'">&times;</button>';
+    a.querySelector('.tag-rm').addEventListener('click', () => {
+      t.links.splice(i, 1);
+      markDirty();
+      renderMetaTags(container, t);
+    });
+    a.style.cursor = 'default';
+    container.appendChild(a);
+  });
+}
+
+function renderBlocks(container, t) {
+  container.innerHTML = '';
+  const blocks = t.content || [];
+
+  blocks.forEach((block, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'block-wrap';
+    wrap.dataset.idx = i;
+    wrap.draggable = true;
+
+    // Controls
+    const controls = document.createElement('div');
+    controls.className = 'block-controls';
+    controls.innerHTML =
+      '<button class="block-ctrl" title="add block above">+</button>' +
+      '<button class="block-ctrl drag" title="drag">::</button>' +
+      '<button class="block-ctrl del" title="delete">&times;</button>';
+    controls.children[0].addEventListener('click', () => showSlashAt(wrap, i));
+    controls.children[2].addEventListener('click', () => {
+      blocks.splice(i, 1);
+      markDirty();
+      renderBlocks(container, t);
+      renderThoughtSidebar();
+    });
+    wrap.appendChild(controls);
+
+    // Block lock toggle
+    const blockLock = document.createElement('button');
+    blockLock.className = 'block-lock' + (block.access ? ' locked' : '');
+    blockLock.textContent = block.access ? '\u{1f512}' : '\u{25CB}';
+    blockLock.title = block.access ? 'private' : 'public';
+    blockLock.addEventListener('click', () => {
+      block.access = block.access ? undefined : 'private';
+      markDirty();
+      blockLock.textContent = block.access ? '\u{1f512}' : '\u{25CB}';
+      blockLock.title = block.access ? 'private' : 'public';
+      blockLock.classList.toggle('locked', !!block.access);
+      renderThoughtSidebar();
+    });
+    wrap.appendChild(blockLock);
+
+    // Drag events
+    wrap.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', String(i));
+      wrap.classList.add('dragging');
+    });
+    wrap.addEventListener('dragend', () => {
+      wrap.classList.remove('dragging');
+      container.querySelectorAll('.block-wrap').forEach(w => w.classList.remove('drag-over'));
+    });
+    wrap.addEventListener('dragover', e => { e.preventDefault(); wrap.classList.add('drag-over'); });
+    wrap.addEventListener('dragleave', () => wrap.classList.remove('drag-over'));
+    wrap.addEventListener('drop', e => {
+      e.preventDefault();
+      wrap.classList.remove('drag-over');
+      const from = parseInt(e.dataTransfer.getData('text/plain'));
+      let to = i;
+      if (from === to) return;
+      const [moved] = blocks.splice(from, 1);
+      if (to > from) to--;
+      blocks.splice(to, 0, moved);
+      markDirty();
+      renderBlocks(container, t);
+      renderThoughtSidebar();
+    });
+
+    // Block content
+    if (block.type === 'text') {
+      const p = document.createElement('p');
+      p.className = 'thought-block-text';
+      p.contentEditable = true;
+      p.dataset.ph = 'Type something...';
+      p.textContent = block.value || '';
+      p.addEventListener('input', () => { block.value = p.textContent; markDirty(); });
+      p.addEventListener('keydown', e => blockKey(e, p, i, container, t));
+      wrap.appendChild(p);
+    } else if (block.type === 'heading') {
+      const h = document.createElement('h3');
+      h.className = 'thought-block-heading';
+      h.contentEditable = true;
+      h.dataset.ph = 'Heading';
+      h.textContent = block.value || '';
+      h.addEventListener('input', () => { block.value = h.textContent; markDirty(); renderThoughtSidebar(); });
+      h.addEventListener('keydown', e => blockKey(e, h, i, container, t));
+      wrap.appendChild(h);
+    } else if (block.type === 'subheading') {
+      const h = document.createElement('h4');
+      h.className = 'thought-block-subheading';
+      h.contentEditable = true;
+      h.dataset.ph = 'Subheading';
+      h.textContent = block.value || '';
+      h.addEventListener('input', () => { block.value = h.textContent; markDirty(); renderThoughtSidebar(); });
+      h.addEventListener('keydown', e => blockKey(e, h, i, container, t));
+      wrap.appendChild(h);
+    } else if (block.type === 'image') {
+      wrap.classList.add('image-block');
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'thought-block-image';
+      if (block.src) {
+        const ext = (block.src.split('.').pop() || '').toLowerCase();
+        if (['mp4','webm'].includes(ext)) {
+          const vid = document.createElement('video');
+          vid.src = block.src;
+          vid.className = 'media-video';
+          vid.controls = true;
+          vid.muted = true;
+          imgWrap.appendChild(vid);
+        } else {
+          const img = document.createElement('img');
+          img.src = block.src;
+          img.alt = block.alt || '';
+          imgWrap.appendChild(img);
+        }
+      }
+      const urlBar = document.createElement('div');
+      urlBar.className = 'img-url-bar';
+      const urlInput = document.createElement('input');
+      urlInput.placeholder = 'Image/video URL...';
+      urlInput.value = block.src || '';
+      urlInput.addEventListener('change', () => {
+        block.src = urlInput.value;
+        markDirty();
+        renderBlocks(container, t);
+      });
+      urlBar.appendChild(urlInput);
+      const altInput = document.createElement('input');
+      altInput.placeholder = 'Alt text';
+      altInput.value = block.alt || '';
+      altInput.style.width = '120px';
+      altInput.addEventListener('input', () => { block.alt = altInput.value; markDirty(); });
+      urlBar.appendChild(altInput);
+      imgWrap.appendChild(urlBar);
+
+      // File upload bar
+      const uploadBar = document.createElement('div');
+      uploadBar.className = 'img-upload-bar';
+      const fileLabel = document.createElement('label');
+      fileLabel.textContent = 'upload file';
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
+      fileInput.addEventListener('change', async () => {
+        if (!fileInput.files[0]) return;
+        fileLabel.textContent = 'uploading...';
+        fileLabel.style.opacity = '.5';
+        const fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        try {
+          const res = await fetch(API + '/api/media', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.url) {
+            block.src = data.url;
+            urlInput.value = data.url;
+            markDirty();
+            renderBlocks(container, t);
+          }
+        } catch(e) { toast('upload failed'); }
+        fileLabel.textContent = 'upload file';
+        fileLabel.style.opacity = '';
+      });
+      fileLabel.appendChild(fileInput);
+      uploadBar.appendChild(fileLabel);
+      imgWrap.appendChild(uploadBar);
+
+      wrap.appendChild(imgWrap);
+    } else if (block.type === 'code') {
+      const codeWrap = document.createElement('div');
+      codeWrap.className = 'code-wrapper';
+      const toolbar = document.createElement('div');
+      toolbar.className = 'code-toolbar';
+      const langInput = document.createElement('input');
+      langInput.className = 'code-lang-input';
+      langInput.value = block.lang || '';
+      langInput.placeholder = 'lang';
+      langInput.addEventListener('input', () => { block.lang = langInput.value; markDirty(); });
+      toolbar.appendChild(langInput);
+      codeWrap.appendChild(toolbar);
+      const textarea = document.createElement('textarea');
+      textarea.className = 'code-block-edit';
+      textarea.value = block.content || '';
+      function autoSize() { textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; }
+      textarea.addEventListener('input', () => { block.content = textarea.value; markDirty(); autoSize(); });
+      textarea.addEventListener('keydown', e => {
+        if (e.key === 'Tab') { e.preventDefault(); const s=textarea.selectionStart; textarea.value=textarea.value.substring(0,s)+'  '+textarea.value.substring(textarea.selectionEnd); textarea.selectionStart=textarea.selectionEnd=s+2; }
+      });
+      codeWrap.appendChild(textarea);
+      setTimeout(autoSize, 0);
+      wrap.appendChild(codeWrap);
+    }
+
+    container.appendChild(wrap);
+  });
+
+  // Add block zone at bottom
+  const addZone = document.createElement('div');
+  addZone.className = 'add-block-zone';
+  addZone.innerHTML = '<button class="add-block-btn">+ add block (or type / )</button>';
+  addZone.querySelector('button').addEventListener('click', () => showSlashAt(addZone, blocks.length));
+  container.appendChild(addZone);
+}
+
+// ---- Keyboard in blocks ----
+function blockKey(e, el, idx, container, t) {
+  const blocks = t.content;
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    blocks.splice(idx + 1, 0, {type:'text', value:''});
+    markDirty();
+    renderBlocks(container, t);
+    // Focus new block
+    setTimeout(() => {
+      const wraps = container.querySelectorAll('.block-wrap');
+      if (wraps[idx+1]) {
+        const ce = wraps[idx+1].querySelector('[contenteditable]');
+        if (ce) ce.focus();
+      }
+    }, 10);
+  } else if (e.key === 'Backspace' && !el.textContent) {
+    e.preventDefault();
+    if (blocks.length > 1) {
+      blocks.splice(idx, 1);
+      markDirty();
+      renderBlocks(container, t);
+      renderThoughtSidebar();
+      setTimeout(() => {
+        const wraps = container.querySelectorAll('.block-wrap');
+        const fi = Math.max(0, idx - 1);
+        if (wraps[fi]) {
+          const ce = wraps[fi].querySelector('[contenteditable]');
+          if (ce) ce.focus();
+        }
+      }, 10);
+    }
+  } else if (e.key === '/' && !el.textContent) {
+    e.preventDefault();
+    showSlashAt(el.closest('.block-wrap'), idx, true);
+  }
+}
+
+// ---- Slash menu ----
+function showSlashAt(refEl, idx, replace) {
+  closeSlashMenu();
+  const rect = refEl.getBoundingClientRect();
+  const menu = document.createElement('div');
+  menu.className = 'slash-menu';
+  menu.style.top = (rect.bottom + 4) + 'px';
+  menu.style.left = Math.max(8, rect.left) + 'px';
+
+  const items = [
+    {type:'text', icon:'T', label:'Text'},
+    {type:'heading', icon:'H', label:'Heading'},
+    {type:'subheading', icon:'h', label:'Subheading'},
+    {type:'image', icon:'&#9633;', label:'Media'},
+    {type:'code', icon:'{}', label:'Code'},
+  ];
+  let ai = 0;
+
+  items.forEach((item, ii) => {
+    const el = document.createElement('div');
+    el.className = 'slash-item' + (ii===0?' active':'');
+    el.innerHTML = '<span class="si-icon">'+item.icon+'</span><span>'+item.label+'</span>';
+    el.addEventListener('click', () => { insertBlock(idx, item.type, replace); closeSlashMenu(); });
+    el.addEventListener('mouseenter', () => {
+      menu.querySelectorAll('.slash-item').forEach(s=>s.classList.remove('active'));
+      el.classList.add('active');
+      ai = ii;
+    });
+    menu.appendChild(el);
+  });
+
+  const keyH = e => {
+    if (e.key==='ArrowDown'){e.preventDefault();ai=(ai+1)%items.length;}
+    else if(e.key==='ArrowUp'){e.preventDefault();ai=(ai-1+items.length)%items.length;}
+    else if(e.key==='Enter'){e.preventDefault();insertBlock(idx,items[ai].type,replace);closeSlashMenu();return;}
+    else if(e.key==='Escape'){closeSlashMenu();return;}
+    else return;
+    menu.querySelectorAll('.slash-item').forEach((s,i)=>s.classList.toggle('active',i===ai));
+  };
+  document.addEventListener('keydown', keyH);
+  menu._kh = keyH;
+  setTimeout(()=>{
+    const ch = e => { if(!menu.contains(e.target))closeSlashMenu(); };
+    document.addEventListener('mousedown', ch);
+    menu._ch = ch;
+  }, 10);
+
+  document.body.appendChild(menu);
+  slashMenu = menu;
+}
+
+function insertBlock(idx, type, replace) {
+  const t = activeView.data;
+  const b = {type};
+  if (type==='text'||type==='heading'||type==='subheading') b.value='';
+  if (type==='image'){b.src='';b.alt='';}
+  if (type==='code'){b.lang='';b.content='';}
+
+  if (replace && idx < (t.content||[]).length) {
+    t.content[idx] = b;
+  } else {
+    t.content = t.content || [];
+    t.content.splice(idx, 0, b);
+  }
+  markDirty();
+  const container = document.getElementById('blocksContainer');
+  renderBlocks(container, t);
+  renderThoughtSidebar();
+  // Focus new block
+  setTimeout(() => {
+    const wraps = container.querySelectorAll('.block-wrap');
+    const target = wraps[replace ? idx : idx];
+    if (target) {
+      const ce = target.querySelector('[contenteditable], input, textarea');
+      if (ce) ce.focus();
+    }
+  }, 20);
+}
+
+function closeSlashMenu() {
+  if (!slashMenu) return;
+  if (slashMenu._kh) document.removeEventListener('keydown', slashMenu._kh);
+  if (slashMenu._ch) document.removeEventListener('mousedown', slashMenu._ch);
+  slashMenu.remove();
+  slashMenu = null;
+}
+
+// ---- Thought sidebar (downloads only) ----
+function renderThoughtSidebar() {
+  const t = activeView.data;
+  const panel = document.getElementById('timelinePanel');
+  panel.innerHTML = '';
+  panel.style.display = '';
+
+  // Lock status
+  if (t.access) {
+    const lockInfo = document.createElement('div');
+    lockInfo.className = 'sidebar-lock-status';
+    lockInfo.textContent = '\u{1f512} private';
+    panel.appendChild(lockInfo);
+  }
+
+  // Check if any blocks or downloads are locked
+  const lockedBlocks = (t.content || []).filter(b => b.access).length;
+  const lockedDls = (t.downloads || []).filter(d => d.access).length;
+  const lockedTotal = lockedBlocks + lockedDls;
+  if (lockedTotal && !t.access) {
+    const parts = [];
+    if (lockedBlocks) parts.push(lockedBlocks + ' block' + (lockedBlocks > 1 ? 's' : ''));
+    if (lockedDls) parts.push(lockedDls + ' download' + (lockedDls > 1 ? 's' : ''));
+    const lockInfo = document.createElement('div');
+    lockInfo.className = 'sidebar-lock-status partial';
+    lockInfo.textContent = '\u{1f512} ' + parts.join(', ') + ' locked';
+    panel.appendChild(lockInfo);
+  }
+
+  // Downloads (editable)
+  const dlWrap = document.createElement('div');
+  dlWrap.className = 'sidebar-downloads';
+  dlWrap.id = 'dlWrap';
+  renderDlSidebar(dlWrap, t);
+  panel.appendChild(dlWrap);
+}
+
+function renderDlSidebar(wrap, t) {
+  wrap.innerHTML = '<div class="toc-label">// downloads <button class="tag-rm" style="font-size:.7rem;opacity:1" id="addDlBtn">+</button></div>';
+  const dls = t.downloads || [];
+  dls.forEach((dl, i) => {
+    const row = document.createElement('div');
+    row.className = 'dl-edit-item';
+
+    const nameInput = document.createElement('input');
+    nameInput.placeholder = 'filename';
+    nameInput.value = dl.name || '';
+    nameInput.addEventListener('input', () => { dl.name = nameInput.value; markDirty(); });
+    row.appendChild(nameInput);
+
+    // Show file path if uploaded, or URL input for manual
+    if (dl.file) {
+      const pathLabel = document.createElement('span');
+      pathLabel.style.cssText = 'font-size:.65rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px';
+      pathLabel.textContent = dl.file;
+      pathLabel.title = dl.file;
+      row.appendChild(pathLabel);
+    } else {
+      const urlInput = document.createElement('input');
+      urlInput.placeholder = 'url';
+      urlInput.value = dl.url || '';
+      urlInput.addEventListener('input', () => { dl.url = urlInput.value; markDirty(); });
+      row.appendChild(urlInput);
+    }
+
+    const sizeInput = document.createElement('input');
+    sizeInput.className = 'dl-sz';
+    sizeInput.placeholder = 'size';
+    sizeInput.value = dl.size || '';
+    sizeInput.addEventListener('input', () => { dl.size = sizeInput.value; markDirty(); });
+    row.appendChild(sizeInput);
+
+    // Lock toggle
+    const lockBtn = document.createElement('button');
+    lockBtn.className = 'lock-toggle' + (dl.access ? ' locked' : '');
+    lockBtn.textContent = dl.access ? '\u{1f512}' : '\u{25CB}';
+    lockBtn.title = dl.access ? 'private' : 'public';
+    lockBtn.style.cssText = 'font-size:.6rem;padding:1px 4px';
+    lockBtn.addEventListener('click', () => {
+      dl.access = dl.access ? undefined : 'private';
+      markDirty();
+      lockBtn.textContent = dl.access ? '\u{1f512}' : '\u{25CB}';
+      lockBtn.title = dl.access ? 'private' : 'public';
+      lockBtn.classList.toggle('locked', !!dl.access);
+      renderThoughtSidebar();
+    });
+    row.appendChild(lockBtn);
+
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'dl-rm';
+    rmBtn.textContent = '\u00d7';
+    rmBtn.addEventListener('click', () => { dls.splice(i, 1); markDirty(); renderDlSidebar(wrap, t); });
+    row.appendChild(rmBtn);
+
+    wrap.appendChild(row);
+  });
+
+  // Upload button
+  const addRow = document.createElement('div');
+  addRow.style.cssText = 'display:flex;gap:.3rem;margin-top:.3rem';
+
+  const uploadBtn = document.createElement('label');
+  uploadBtn.className = 'add-block-btn';
+  uploadBtn.style.cssText = 'font-size:.6rem;padding:.15rem .4rem;cursor:pointer';
+  uploadBtn.textContent = '+ upload file';
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.style.display = 'none';
+  fileInput.addEventListener('change', async () => {
+    if (!fileInput.files[0]) return;
+    uploadBtn.textContent = 'uploading...';
+    const fd = new FormData();
+    fd.append('file', fileInput.files[0]);
+    try {
+      const res = await fetch(API + '/api/downloads', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.file) {
+        t.downloads = t.downloads || [];
+        t.downloads.push({ name: data.originalName, file: data.file, size: data.size, url: '' });
+        markDirty();
+        renderDlSidebar(wrap, t);
+      }
+    } catch(e) { toast('upload failed'); }
+    uploadBtn.textContent = '+ upload file';
+  });
+  uploadBtn.appendChild(fileInput);
+  addRow.appendChild(uploadBtn);
+
+  const manualBtn = document.createElement('button');
+  manualBtn.className = 'add-block-btn';
+  manualBtn.style.cssText = 'font-size:.6rem;padding:.15rem .4rem';
+  manualBtn.textContent = '+ manual url';
+  manualBtn.addEventListener('click', () => {
+    t.downloads = t.downloads || [];
+    t.downloads.push({ name: '', url: '', size: '' });
+    markDirty();
+    renderDlSidebar(wrap, t);
+  });
+  addRow.appendChild(manualBtn);
+
+  wrap.appendChild(addRow);
+}
+
+// ==================================================================
+// PROJECT DETAIL (WYSIWYG)
+// ==================================================================
+function openProjectDetail(proj) {
+  activeView = {type:'project', data: JSON.parse(JSON.stringify(proj))};
+  const overlay = document.getElementById('detailOverlay');
+  const container = document.getElementById('detailContainer');
+  container.classList.remove('thought-detail');
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  renderProjectNav();
+  renderProjectTimeline();
+  renderProjectContent(0);
+}
+
+function renderProjectNav() {
+  const nav = document.getElementById('detailNav');
+  const p = activeView.data;
+  let html = '<div class="detail-nav-label">// projects</div>';
+  projects.forEach(pr => {
+    html += '<button class="detail-nav-item'+(pr.id===p.id?' active':'')+'" data-id="'+pr.id+'">'+esc(pr.name)+'</button>';
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.detail-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pr = projects.find(x=>x.id===btn.dataset.id);
+      if (pr) { closeDetail(); setTimeout(()=>openProjectDetail(pr),50); }
+    });
+  });
+}
+
+function renderProjectTimeline() {
+  const p = activeView.data;
+  const panel = document.getElementById('timelinePanel');
+  const tl = p.timeline || [];
+
+  let html = '<div class="timeline-header" contenteditable="true" data-ph="Project name">' + esc(p.name) + '</div>' +
+    '<div class="timeline-sub" contenteditable="true" data-ph="Description">' + esc(p.desc) + '</div>';
+
+  // Private toggle
+  html += '<button class="lock-toggle' + (p.access ? ' locked' : '') + '" id="projLockToggle" title="' + (p.access ? 'private' : 'public') + '">' + (p.access ? '\u{1f512}' : '\u{25CB}') + '</button>';
+
+  // Links
+  html += '<div class="proj-link-fields">' +
+    '<input class="proj-link-input" id="projGithub" placeholder="GitHub URL" value="' + esc(p.github || '') + '">' +
+    '<input class="proj-link-input" id="projRelease" placeholder="Latest release URL" value="' + esc(p.latestRelease || '') + '">' +
+    '</div>';
+
+  // Add release/note buttons
+  html += '<div style="display:flex;gap:.3rem;margin-bottom:.5rem">' +
+    '<button class="add-block-btn" style="font-size:.65rem;padding:.2rem .5rem" onclick="addRelease()">+ release</button>' +
+    '<button class="add-block-btn" style="font-size:.65rem;padding:.2rem .5rem" onclick="addNote()">+ note</button></div>';
+
+  // Timeline items
+  html += '<div class="timeline-track" id="timelineTrack">';
+  tl.forEach((item, i) => {
+    const lockBadge = item.access ? '<span class="tl-lock">\u{1f512}</span>' : '';
+    if (item.type === 'release') {
+      html += '<div class="timeline-item'+(i===0?' active':'')+'" data-idx="'+i+'">' +
+        '<div class="tl-label">'+esc(item.version)+lockBadge+'</div>' +
+        '<div class="tl-date">'+item.date+'</div></div>';
+    } else {
+      html += '<div class="timeline-item is-thought'+(i===0?' active':'')+'" data-idx="'+i+'">' +
+        '<div class="tl-label">'+esc(item.text||'').substring(0,30)+lockBadge+'</div>' +
+        '<div class="tl-date">'+item.date+'</div></div>';
+    }
+  });
+  html += '</div>';
+
+  panel.innerHTML = html;
+  panel.style.display = '';
+
+  // Wire name/desc editing
+  const nameEl = panel.querySelector('.timeline-header');
+  nameEl.addEventListener('input', () => { p.name = nameEl.textContent; markDirty(); });
+  const descEl = panel.querySelector('.timeline-sub');
+  descEl.addEventListener('input', () => { p.desc = descEl.textContent; markDirty(); });
+
+  const projLock = document.getElementById('projLockToggle');
+  if (projLock) projLock.addEventListener('click', () => {
+    p.access = p.access ? undefined : 'private';
+    markDirty();
+    projLock.textContent = p.access ? '\u{1f512}' : '\u{25CB}';
+    projLock.title = p.access ? 'private' : 'public';
+    projLock.classList.toggle('locked', !!p.access);
+  });
+
+  // Wire link fields
+  const ghInput = document.getElementById('projGithub');
+  if (ghInput) ghInput.addEventListener('input', () => { p.github = ghInput.value.trim() || undefined; markDirty(); });
+  const relInput = document.getElementById('projRelease');
+  if (relInput) relInput.addEventListener('input', () => { p.latestRelease = relInput.value.trim() || undefined; markDirty(); });
+
+  // Wire timeline clicks
+  panel.querySelectorAll('.timeline-item').forEach(el => {
+    el.addEventListener('click', () => {
+      panel.querySelectorAll('.timeline-item').forEach(v=>v.classList.remove('active'));
+      el.classList.add('active');
+      renderProjectContent(parseInt(el.dataset.idx));
+    });
+  });
+}
+
+function renderProjectContent(idx) {
+  const p = activeView.data;
+  const tl = p.timeline || [];
+  const item = tl[idx];
+  const panel = document.getElementById('contentPanel');
+  if (!item) { panel.innerHTML = '<p style="color:var(--text-dim);padding:2rem">No timeline items yet. Add a release or note.</p>'; return; }
+
+  panel.innerHTML = '';
+
+  if (item.type === 'release') {
+    // Header
+    const header = document.createElement('div');
+    header.className = 'content-panel-header';
+    const verTag = document.createElement('div');
+    verTag.className = 'version-tag';
+    verTag.contentEditable = true;
+    verTag.textContent = item.version;
+    verTag.addEventListener('input', () => { item.version = verTag.textContent; markDirty(); });
+    header.appendChild(verTag);
+
+    const h2 = document.createElement('h2');
+    h2.textContent = p.name;
+    header.appendChild(h2);
+
+    const dateDiv = document.createElement('div');
+    dateDiv.className = 'release-date';
+    const dateInput = document.createElement('input');
+    dateInput.type = 'date';
+    dateInput.value = item.date || '';
+    dateInput.style.cssText = 'background:none;border:1px solid transparent;color:var(--text-dim);font-family:var(--mono);font-size:.8rem;padding:0';
+    dateInput.addEventListener('change', () => { item.date = dateInput.value; markDirty(); });
+    dateDiv.appendChild(dateInput);
+    header.appendChild(dateDiv);
+
+    // Lock + delete row
+    const actionsRow = document.createElement('div');
+    actionsRow.style.cssText = 'display:flex;gap:.5rem;align-items:center;margin-top:.3rem';
+
+    const lockBtn = document.createElement('button');
+    lockBtn.className = 'lock-toggle' + (item.access ? ' locked' : '');
+    lockBtn.textContent = item.access ? '\u{1f512}' : '\u{25CB}';
+    lockBtn.title = item.access ? 'private' : 'public';
+    lockBtn.addEventListener('click', () => {
+      item.access = item.access ? undefined : 'private';
+      markDirty();
+      lockBtn.textContent = item.access ? '\u{1f512}' : '\u{25CB}';
+      lockBtn.title = item.access ? 'private' : 'public';
+      lockBtn.classList.toggle('locked', !!item.access);
+      renderProjectTimeline();
+    });
+    actionsRow.appendChild(lockBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'add-block-btn';
+    delBtn.style.cssText = 'font-size:.6rem;padding:.15rem .4rem;border-color:var(--red);color:var(--red)';
+    delBtn.textContent = 'delete release';
+    delBtn.addEventListener('click', () => {
+      if (!confirm('Delete this release?')) return;
+      tl.splice(idx, 1);
+      markDirty();
+      renderProjectTimeline();
+      renderProjectContent(0);
+    });
+    actionsRow.appendChild(delBtn);
+
+    header.appendChild(actionsRow);
+    panel.appendChild(header);
+
+    // Entries
+    const entries = item.entries || [];
+    entries.forEach((entry, ei) => {
+      const block = document.createElement('div');
+      block.className = 'entry-block';
+
+      const h3 = document.createElement('h3');
+      // Type selector
+      const typeBtn = document.createElement('span');
+      typeBtn.className = 'tag tag-' + entry.type;
+      typeBtn.textContent = entry.type;
+      typeBtn.style.cursor = 'pointer';
+      typeBtn.title = 'Click to change type';
+      typeBtn.addEventListener('click', () => {
+        const types = ['feat','fix','perf','break'];
+        const next = types[(types.indexOf(entry.type)+1)%types.length];
+        entry.type = next;
+        markDirty();
+        renderProjectContent(idx);
+      });
+      h3.appendChild(typeBtn);
+
+      const titleSpan = document.createElement('span');
+      titleSpan.contentEditable = true;
+      titleSpan.textContent = entry.title;
+      titleSpan.dataset.ph = 'Entry title';
+      titleSpan.addEventListener('input', () => { entry.title = titleSpan.textContent; markDirty(); });
+      h3.appendChild(titleSpan);
+
+      // Delete entry
+      const entryDel = document.createElement('button');
+      entryDel.className = 'tag-rm';
+      entryDel.textContent = '\u00d7';
+      entryDel.style.marginLeft = 'auto';
+      entryDel.addEventListener('click', () => { entries.splice(ei,1); markDirty(); renderProjectContent(idx); });
+      h3.appendChild(entryDel);
+
+      block.appendChild(h3);
+
+      const bodyP = document.createElement('p');
+      bodyP.contentEditable = true;
+      bodyP.textContent = entry.body;
+      bodyP.dataset.ph = 'Description...';
+      bodyP.addEventListener('input', () => { entry.body = bodyP.textContent; markDirty(); });
+      block.appendChild(bodyP);
+
+      // Render attached media if present
+      if (entry.image) {
+        block.appendChild(renderEntryMedia(entry, idx));
+      }
+
+      // Render attached code if present
+      if (entry.code) {
+        block.appendChild(renderEntryCode(entry, idx));
+      }
+
+      // "+ attach" button with mini menu
+      const attachRow = document.createElement('div');
+      attachRow.style.cssText = 'display:flex;gap:.3rem;margin-top:.4rem';
+      if (!entry.image) {
+        const addMedia = document.createElement('button');
+        addMedia.className = 'add-block-btn';
+        addMedia.style.cssText = 'font-size:.6rem;padding:.15rem .4rem';
+        addMedia.textContent = '+ media';
+        addMedia.addEventListener('click', () => { showEntryMediaPicker(entry, idx); });
+        attachRow.appendChild(addMedia);
+      }
+      if (!entry.code) {
+        const addCode = document.createElement('button');
+        addCode.className = 'add-block-btn';
+        addCode.style.cssText = 'font-size:.6rem;padding:.15rem .4rem';
+        addCode.textContent = '+ code';
+        addCode.addEventListener('click', () => {
+          entry.code = { lang: '', content: '' };
+          markDirty();
+          renderProjectContent(idx);
+        });
+        attachRow.appendChild(addCode);
+      }
+      if (attachRow.children.length) block.appendChild(attachRow);
+
+      panel.appendChild(block);
+    });
+
+    // Add entry button
+    const addEntry = document.createElement('button');
+    addEntry.className = 'add-block-btn';
+    addEntry.textContent = '+ add entry';
+    addEntry.addEventListener('click', () => {
+      item.entries = item.entries || [];
+      item.entries.push({type:'feat', title:'', body:''});
+      markDirty();
+      renderProjectContent(idx);
+    });
+    panel.appendChild(addEntry);
+
+  } else {
+    // Thought/note in timeline — block-based content
+    const noteWrap = document.createElement('div');
+
+    const dateDiv = document.createElement('div');
+    dateDiv.className = 'thought-inline-date';
+    const dateInput = document.createElement('input');
+    dateInput.type = 'date';
+    dateInput.value = item.date || '';
+    dateInput.style.cssText = 'background:none;border:1px solid transparent;color:var(--text-dim);font-family:var(--mono);font-size:.75rem;padding:0';
+    dateInput.addEventListener('change', () => { item.date = dateInput.value; markDirty(); });
+    dateDiv.appendChild(dateInput);
+    noteWrap.appendChild(dateDiv);
+
+    // Lock toggle for note
+    const noteLock = document.createElement('button');
+    noteLock.className = 'lock-toggle' + (item.access ? ' locked' : '');
+    noteLock.textContent = item.access ? '\u{1f512}' : '\u{25CB}';
+    noteLock.title = item.access ? 'private' : 'public';
+    noteLock.addEventListener('click', () => {
+      item.access = item.access ? undefined : 'private';
+      markDirty();
+      noteLock.textContent = item.access ? '\u{1f512}' : '\u{25CB}';
+      noteLock.title = item.access ? 'private' : 'public';
+      noteLock.classList.toggle('locked', !!item.access);
+      renderProjectTimeline();
+    });
+    noteWrap.appendChild(noteLock);
+
+    // Migrate old single-text notes to content blocks
+    if (!item.content) {
+      item.content = [];
+      if (item.text) item.content.push({ type: 'text', value: item.text });
+    }
+
+    // Render content blocks
+    const blocksContainer = document.createElement('div');
+    blocksContainer.style.cssText = 'margin-top:.5rem';
+    renderNoteBlocks(blocksContainer, item, idx);
+    noteWrap.appendChild(blocksContainer);
+
+    // Delete
+    const delBtn = document.createElement('button');
+    delBtn.className = 'add-block-btn';
+    delBtn.style.cssText = 'font-size:.6rem;padding:.15rem .4rem;margin-top:.5rem;border-color:var(--red);color:var(--red)';
+    delBtn.textContent = 'delete note';
+    delBtn.addEventListener('click', () => {
+      if (!confirm('Delete this note?')) return;
+      tl.splice(idx, 1);
+      markDirty();
+      renderProjectTimeline();
+      renderProjectContent(0);
+    });
+
+    panel.appendChild(noteWrap);
+    panel.appendChild(delBtn);
+  }
+}
+
+// ---- Entry attachment helpers ----
+function renderEntryMedia(entry, tlIdx) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin-top:.5rem;position:relative';
+  const ext = (entry.image.split('.').pop() || '').toLowerCase();
+  if (['mp4','webm'].includes(ext)) {
+    const vid = document.createElement('video');
+    vid.src = entry.image;
+    vid.className = 'media-video';
+    vid.controls = true;
+    vid.muted = true;
+    wrap.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.src = entry.image;
+    img.style.cssText = 'width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2)';
+    wrap.appendChild(img);
+  }
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:.3rem;align-items:center;margin-top:.3rem';
+  const urlInput = document.createElement('input');
+  urlInput.value = entry.image;
+  urlInput.placeholder = 'Media URL...';
+  urlInput.style.cssText = 'flex:1;background:rgba(0,0,0,.85);border:1px solid var(--border2);color:var(--text-bright);font-family:var(--mono);font-size:.7rem;padding:.25rem .5rem';
+  urlInput.addEventListener('change', () => { entry.image = urlInput.value; markDirty(); renderProjectContent(tlIdx); });
+  bar.appendChild(urlInput);
+
+  const replaceLabel = document.createElement('label');
+  replaceLabel.className = 'img-upload-bar';
+  replaceLabel.style.cssText = 'margin:0';
+  replaceLabel.innerHTML = '<label style="background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:.68rem;padding:.2rem .5rem;cursor:pointer;white-space:nowrap">replace<input type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" style="display:none"></label>';
+  replaceLabel.querySelector('input').addEventListener('change', async function() {
+    if (!this.files[0]) return;
+    const fd = new FormData();
+    fd.append('file', this.files[0]);
+    try {
+      const res = await fetch(API + '/api/media', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.url) { entry.image = data.url; markDirty(); renderProjectContent(tlIdx); }
+    } catch(e) { toast('upload failed'); }
+  });
+  bar.appendChild(replaceLabel);
+
+  const rmBtn = document.createElement('button');
+  rmBtn.className = 'tag-rm';
+  rmBtn.textContent = '\u00d7';
+  rmBtn.style.fontSize = '.8rem';
+  rmBtn.addEventListener('click', () => { delete entry.image; markDirty(); renderProjectContent(tlIdx); });
+  bar.appendChild(rmBtn);
+  wrap.appendChild(bar);
+  return wrap;
+}
+
+function renderEntryCode(entry, tlIdx) {
+  const cw = document.createElement('div');
+  cw.className = 'code-wrapper';
+  cw.style.marginTop = '.5rem';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'code-toolbar';
+  toolbar.style.display = 'flex';
+  toolbar.style.justifyContent = 'space-between';
+  const langInput = document.createElement('input');
+  langInput.className = 'code-lang-input';
+  langInput.value = entry.code.lang || '';
+  langInput.placeholder = 'lang';
+  langInput.addEventListener('input', () => { entry.code.lang = langInput.value; markDirty(); });
+  toolbar.appendChild(langInput);
+  const rmCode = document.createElement('button');
+  rmCode.className = 'tag-rm';
+  rmCode.textContent = '\u00d7';
+  rmCode.style.fontSize = '.8rem';
+  rmCode.addEventListener('click', () => { delete entry.code; markDirty(); renderProjectContent(tlIdx); });
+  toolbar.appendChild(rmCode);
+  cw.appendChild(toolbar);
+  const textarea = document.createElement('textarea');
+  textarea.className = 'code-block-edit';
+  textarea.value = entry.code.content || '';
+  function autoSz() { textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; }
+  textarea.addEventListener('input', () => { entry.code.content = textarea.value; markDirty(); autoSz(); });
+  textarea.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); const s=textarea.selectionStart; textarea.value=textarea.value.substring(0,s)+'  '+textarea.value.substring(textarea.selectionEnd); textarea.selectionStart=textarea.selectionEnd=s+2; }
+  });
+  cw.appendChild(textarea);
+  setTimeout(autoSz, 0);
+  return cw;
+}
+
+function showEntryMediaPicker(entry, tlIdx) {
+  // Show file picker or URL prompt
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm';
+  fileInput.addEventListener('change', async () => {
+    if (!fileInput.files[0]) return;
+    const fd = new FormData();
+    fd.append('file', fileInput.files[0]);
+    try {
+      const res = await fetch(API + '/api/media', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.url) { entry.image = data.url; markDirty(); renderProjectContent(tlIdx); }
+    } catch(e) { toast('upload failed'); }
+  });
+  fileInput.click();
+}
+
+// ---- Note blocks (project timeline notes) ----
+function renderNoteBlocks(container, item, tlIdx) {
+  container.innerHTML = '';
+  const blocks = item.content || [];
+
+  blocks.forEach((block, bi) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;margin-bottom:.5rem';
+
+    if (block.type === 'text') {
+      const p = document.createElement('div');
+      p.className = 'thought-inline-text';
+      p.contentEditable = true;
+      p.dataset.ph = 'Write something...';
+      p.textContent = block.value || '';
+      p.addEventListener('input', () => { block.value = p.textContent; item.text = (blocks.find(b=>b.type==='text')||{}).value || ''; markDirty(); });
+      p.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          blocks.splice(bi + 1, 0, { type: 'text', value: '' });
+          markDirty();
+          renderNoteBlocks(container, item, tlIdx);
+          setTimeout(() => {
+            const els = container.querySelectorAll('[contenteditable]');
+            if (els[bi + 1]) els[bi + 1].focus();
+          }, 10);
+        }
+        if (e.key === 'Backspace' && !p.textContent && blocks.length > 1) {
+          e.preventDefault();
+          blocks.splice(bi, 1);
+          markDirty();
+          renderNoteBlocks(container, item, tlIdx);
+        }
+      });
+      wrap.appendChild(p);
+    } else if (block.type === 'image') {
+      if (block.src) {
+        const ext = (block.src.split('.').pop() || '').toLowerCase();
+        if (['mp4','webm'].includes(ext)) {
+          const vid = document.createElement('video');
+          vid.src = block.src; vid.className = 'media-video'; vid.controls = true; vid.muted = true;
+          wrap.appendChild(vid);
+        } else {
+          const img = document.createElement('img');
+          img.src = block.src;
+          img.style.cssText = 'width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2)';
+          wrap.appendChild(img);
+        }
+      }
+      const bar = document.createElement('div');
+      bar.className = 'img-url-bar';
+      const urlIn = document.createElement('input');
+      urlIn.placeholder = 'Media URL...'; urlIn.value = block.src || '';
+      urlIn.addEventListener('change', () => { block.src = urlIn.value; markDirty(); renderNoteBlocks(container, item, tlIdx); });
+      bar.appendChild(urlIn);
+      wrap.appendChild(bar);
+      const upBar = document.createElement('div');
+      upBar.className = 'img-upload-bar';
+      const lb = document.createElement('label');
+      lb.textContent = block.src ? 'replace' : 'upload';
+      const fi = document.createElement('input');
+      fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm'; fi.style.display = 'none';
+      fi.addEventListener('change', async () => {
+        if (!fi.files[0]) return;
+        const fd = new FormData(); fd.append('file', fi.files[0]);
+        try {
+          const res = await fetch(API + '/api/media', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (data.url) { block.src = data.url; markDirty(); renderNoteBlocks(container, item, tlIdx); }
+        } catch(e) { toast('upload failed'); }
+      });
+      lb.appendChild(fi); upBar.appendChild(lb);
+      wrap.appendChild(upBar);
+    } else if (block.type === 'code') {
+      const cw = document.createElement('div');
+      cw.className = 'code-wrapper';
+      const tb = document.createElement('div');
+      tb.className = 'code-toolbar';
+      const li = document.createElement('input');
+      li.className = 'code-lang-input'; li.value = block.lang || ''; li.placeholder = 'lang';
+      li.addEventListener('input', () => { block.lang = li.value; markDirty(); });
+      tb.appendChild(li);
+      cw.appendChild(tb);
+      const ta = document.createElement('textarea');
+      ta.className = 'code-block-edit'; ta.value = block.content || '';
+      function autoSz() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+      ta.addEventListener('input', () => { block.content = ta.value; markDirty(); autoSz(); });
+      ta.addEventListener('keydown', e => {
+        if (e.key === 'Tab') { e.preventDefault(); const s=ta.selectionStart; ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+2; }
+      });
+      cw.appendChild(ta);
+      setTimeout(autoSz, 0);
+      wrap.appendChild(cw);
+    }
+
+    // Delete block button (except if it's the only text block)
+    if (blocks.length > 1 || block.type !== 'text') {
+      const rmBlock = document.createElement('button');
+      rmBlock.className = 'tag-rm';
+      rmBlock.textContent = '\u00d7';
+      rmBlock.style.cssText = 'position:absolute;top:0;right:0;font-size:.8rem';
+      rmBlock.addEventListener('click', () => { blocks.splice(bi, 1); markDirty(); renderNoteBlocks(container, item, tlIdx); });
+      wrap.appendChild(rmBlock);
+    }
+
+    container.appendChild(wrap);
+  });
+
+  // Add block buttons
+  const addRow = document.createElement('div');
+  addRow.style.cssText = 'display:flex;gap:.3rem;margin-top:.3rem';
+  [
+    { label: '+ text', type: 'text', init: { type: 'text', value: '' } },
+    { label: '+ media', type: 'image', init: { type: 'image', src: '' } },
+    { label: '+ code', type: 'code', init: { type: 'code', lang: '', content: '' } },
+  ].forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'add-block-btn';
+    btn.style.cssText = 'font-size:.6rem;padding:.15rem .4rem';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      blocks.push(JSON.parse(JSON.stringify(opt.init)));
+      markDirty();
+      renderNoteBlocks(container, item, tlIdx);
+      if (opt.type === 'image') {
+        // Trigger file picker for new media block
+        const lastUpload = container.querySelector('.img-upload-bar:last-of-type input[type="file"]');
+        if (lastUpload) lastUpload.click();
+      }
+    });
+    addRow.appendChild(btn);
+  });
+  container.appendChild(addRow);
+}
+
+// Add release/note to current project
+window.addRelease = function() {
+  const p = activeView.data;
+  p.timeline = p.timeline || [];
+  p.timeline.unshift({type:'release', version:'v0.1.0', date:new Date().toISOString().slice(0,10), entries:[]});
+  markDirty();
+  renderProjectTimeline();
+  renderProjectContent(0);
+};
+
+window.addNote = function() {
+  const p = activeView.data;
+  p.timeline = p.timeline || [];
+  p.timeline.unshift({type:'thought', date:new Date().toISOString().slice(0,10), text:'', content:[{type:'text',value:''}]});
+  markDirty();
+  renderProjectTimeline();
+  renderProjectContent(0);
+};
+
+// ---- Close detail ----
+function closeDetail() {
+  activeView = null;
+  document.getElementById('detailOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (slashMenu) closeSlashMenu();
+    else if (document.getElementById('detailOverlay').classList.contains('active')) closeDetail();
+  }
+});
+
+// ---- Save / Build / Discard ----
+async function saveAll() {
+  if (!activeView) return;
+  const d = activeView.data;
+  if (activeView.type === 'thought') {
+    // Auto-generate body from first text block
+    const first = (d.content||[]).find(b=>b.type==='text');
+    if (first) d.body = first.value.substring(0, 200);
+    await api('/api/thoughts/'+d.id, {method:'PUT', body:d});
+    const idx = thoughts.findIndex(t=>t.id===d.id);
+    if (idx>=0) thoughts[idx] = JSON.parse(JSON.stringify(d));
+  } else {
+    // Update project meta
+    d.latestVersion = (d.timeline||[]).find(t=>t.type==='release')?.version || d.latestVersion;
+    d.updated = (d.timeline||[]).find(t=>t.type==='release')?.date || d.updated;
+    await api('/api/projects/'+d.id, {method:'PUT', body:d});
+    const idx = projects.findIndex(p=>p.id===d.id);
+    if (idx>=0) projects[idx] = JSON.parse(JSON.stringify(d));
+  }
+  dirty = false;
+  document.getElementById('saveBar').classList.remove('show');
+  renderLanding();
+  toast('saved');
+}
+
+async function buildSite() {
+  if (dirty && activeView) await saveAll();
+  const res = await api('/api/build', {method:'POST'});
+  if (!res.ok) { toast('build failed'); return; }
+
+  let msg = 'built: ' + res.projects + ' projects, ' + res.thoughts + ' thoughts';
+
+  // Upload private content to KV if there is any
+  if (res.private_count > 0) {
+    try {
+      const priv = await api('/api/private-content');
+      await workerApi('/admin/private', { method: 'PUT', body: priv });
+      msg += ' (' + res.private_count + ' private, synced)';
+    } catch (e) {
+      msg += ' (private sync failed: ' + e.message + ')';
+    }
+  }
+
+  // Upload private files to R2
+  if (res.private_files && res.private_files.length) {
+    let uploaded = 0;
+    for (const filename of res.private_files) {
+      try {
+        const fileRes = await fetch(API + '/content/downloads/' + filename);
+        const blob = await fileRes.blob();
+        const fd = new FormData();
+        fd.append('file', blob, filename);
+        fd.append('filename', filename);
+        const url = getWorkerUrl();
+        await fetch(url + '/admin/upload', {
+          method: 'POST',
+          headers: { 'X-Admin-Key': getAdminKey() },
+          body: fd,
+        });
+        uploaded++;
+      } catch (e) {
+        msg += ' (file upload failed: ' + filename + ')';
+      }
+    }
+    if (uploaded) msg += ', ' + uploaded + ' file' + (uploaded > 1 ? 's' : '') + ' to R2';
+  }
+
+  toast(msg);
+}
+
+function discardChanges() {
+  dirty = false;
+  document.getElementById('saveBar').classList.remove('show');
+  if (activeView) {
+    const id = activeView.data.id;
+    if (activeView.type === 'thought') {
+      const orig = thoughts.find(t=>t.id===id);
+      if (orig) openThoughtDetail(orig);
+    } else {
+      const orig = projects.find(p=>p.id===id);
+      if (orig) openProjectDetail(orig);
+    }
+  }
+  toast('changes discarded');
+}
+
+// Ctrl/Cmd+S
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    e.preventDefault();
+    saveAll();
+  }
+});
+
+// ---- View switching ----
+function showView(view) {
+  document.querySelector('.main-content').style.display = view === 'content' ? '' : 'none';
+  document.getElementById('invitesPanel').classList.toggle('active', view === 'invites');
+  document.getElementById('settingsPanel').classList.toggle('active', view === 'settings');
+  document.getElementById('navContent').classList.toggle('nav-active', view === 'content');
+  document.getElementById('navInvites').classList.toggle('nav-active', view === 'invites');
+  document.getElementById('navSettings').classList.toggle('nav-active', view === 'settings');
+  if (view === 'invites') loadInvites();
+  if (view === 'settings') fillSettingsForm();
+}
+
+// ---- Admin key ----
+function getAdminKey() { return getConfig('admin_key'); }
+
+// ---- Worker URL ----
+function getWorkerUrl() { return getConfig('worker_url'); }
+
+// ---- Invites ----
+async function workerApi(path, opts = {}) {
+  const url = getWorkerUrl();
+  if (!url) { toast('set worker URL in settings first'); throw new Error('No worker URL'); }
+  const res = await fetch(url + path, {
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': getAdminKey() },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return res.json();
+}
+
+async function loadInvites() {
+  try {
+    const invites = await workerApi('/admin/invites');
+    const list = document.getElementById('invitesList');
+    if (!invites.length) { list.innerHTML = '<div style="color:var(--text-dim);font-size:.82rem">no invite codes yet</div>'; return; }
+    list.innerHTML = invites.map(inv =>
+      '<div class="invite-row">' +
+        '<span class="invite-code">' + esc(inv.code) + '</span>' +
+        '<span class="invite-label">' + esc(inv.label || '') + '</span>' +
+        '<span class="invite-access" style="color:var(--accent);font-size:.7rem">' + esc((inv.access || []).join(', ') || 'none') + '</span>' +
+        '<span class="invite-uses">' + (inv.uses || 0) + (inv.maxUses ? '/' + inv.maxUses : '/&infin;') + ' uses</span>' +
+        '<button class="invite-revoke" onclick="revokeInvite(\'' + esc(inv.code) + '\')">revoke</button>' +
+      '</div>'
+    ).join('');
+  } catch (e) { toast('failed to load invites'); }
+}
+
+async function createInvite() {
+  const label = document.getElementById('inviteLabel').value.trim();
+  const accessRaw = document.getElementById('inviteAccess').value.trim();
+  const access = accessRaw ? accessRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const maxUses = parseInt(document.getElementById('inviteMaxUses').value) || 0;
+  if (!access.length) { toast('specify access tiers (or * for all)'); return; }
+  try {
+    const inv = await workerApi('/admin/invites', { method: 'POST', body: { label, maxUses, access } });
+    toast('invite created: ' + inv.code);
+    document.getElementById('inviteLabel').value = '';
+    document.getElementById('inviteAccess').value = '';
+    loadInvites();
+  } catch (e) { toast('failed to create invite'); }
+}
+
+async function revokeInvite(code) {
+  if (!confirm('Revoke ' + code + '?')) return;
+  try {
+    await workerApi('/admin/invites', { method: 'DELETE', body: { code } });
+    toast('revoked');
+    loadInvites();
+  } catch (e) { toast('failed to revoke'); }
+}
+
+// ---- AI Rewrite (via /rewrite endpoint) ----
+let aiMenuEl = null;
+let aiPromptBar = null;
+let aiTarget = null; // {el, originalText}
+
+document.addEventListener('mouseup', (e) => {
+  // Dismiss existing menu on click outside
+  if (aiMenuEl && !aiMenuEl.contains(e.target)) { closeAiMenu(); }
+});
+
+document.addEventListener('contextmenu', (e) => {
+  // Only on contenteditable or textarea
+  const el = e.target.closest('[contenteditable], textarea');
+  if (!el || !activeView) return;
+  if (!getWorkerUrl() || !getAdminKey()) return; // no config, fall through to normal context menu
+
+  const sel = window.getSelection();
+  const selected = sel ? sel.toString().trim() : '';
+  if (!selected && el.tagName !== 'TEXTAREA') return;
+
+  e.preventDefault();
+  closeAiMenu();
+
+  const menu = document.createElement('div');
+  menu.className = 'ai-menu';
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+
+  const text = selected || (el.tagName === 'TEXTAREA' ? el.value : el.textContent);
+  aiTarget = { el, originalText: text, selected };
+
+  const items = [
+    { label: 'rewrite — shorter', prompt: 'Rewrite this text to be more concise while keeping the same meaning. Return only the rewritten text, no explanations.' },
+    { label: 'rewrite — clearer', prompt: 'Rewrite this text to be clearer and more readable while keeping the same meaning. Return only the rewritten text, no explanations.' },
+    { label: 'fix grammar', prompt: 'Fix any grammar, spelling, or punctuation errors in this text. Keep the style and meaning identical. Return only the fixed text, no explanations.' },
+    { label: 'make technical', prompt: 'Rewrite this text in a more technical, developer-oriented tone. Return only the rewritten text, no explanations.' },
+  ];
+
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'ai-menu-item';
+    btn.textContent = item.label;
+    btn.addEventListener('click', () => { closeAiMenu(); runAiRewrite(item.prompt, text); });
+    menu.appendChild(btn);
+  });
+
+  const sep = document.createElement('div');
+  sep.className = 'ai-menu-sep';
+  menu.appendChild(sep);
+
+  const customBtn = document.createElement('button');
+  customBtn.className = 'ai-menu-item';
+  customBtn.textContent = 'custom prompt...';
+  customBtn.addEventListener('click', () => { closeAiMenu(); showAiPromptBar(text); });
+  menu.appendChild(customBtn);
+
+  document.body.appendChild(menu);
+  aiMenuEl = menu;
+
+  // Keep menu in viewport
+  const rect = menu.getBoundingClientRect();
+  if (rect.right > window.innerWidth) menu.style.left = (window.innerWidth - rect.width - 8) + 'px';
+  if (rect.bottom > window.innerHeight) menu.style.top = (window.innerHeight - rect.height - 8) + 'px';
+});
+
+function closeAiMenu() {
+  if (aiMenuEl) { aiMenuEl.remove(); aiMenuEl = null; }
+}
+
+function showAiPromptBar(text) {
+  if (aiPromptBar) aiPromptBar.remove();
+  const bar = document.createElement('div');
+  bar.className = 'ai-prompt-bar';
+  bar.innerHTML = '<input type="text" placeholder="describe how to rewrite..." autofocus>' +
+    '<button class="ai-go">rewrite</button>' +
+    '<button class="ai-cancel">cancel</button>';
+  const input = bar.querySelector('input');
+  bar.querySelector('.ai-go').addEventListener('click', () => {
+    const p = input.value.trim();
+    if (p) { bar.remove(); aiPromptBar = null; runAiRewrite(p + '. Return only the rewritten text, no explanations.', text); }
+  });
+  bar.querySelector('.ai-cancel').addEventListener('click', () => { bar.remove(); aiPromptBar = null; });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { bar.querySelector('.ai-go').click(); }
+    if (e.key === 'Escape') { bar.remove(); aiPromptBar = null; }
+  });
+  document.body.appendChild(bar);
+  aiPromptBar = bar;
+  setTimeout(() => input.focus(), 10);
+}
+
+async function runAiRewrite(systemPrompt, text) {
+  if (!aiTarget) return;
+
+  const el = aiTarget.el;
+
+  // Show thinking indicator
+  const indicator = document.createElement('span');
+  indicator.className = 'ai-thinking';
+  indicator.textContent = ' thinking...';
+  el.parentNode.appendChild(indicator);
+
+  try {
+    const data = await workerApi('/admin/rewrite', { method: 'POST', body: { prompt: systemPrompt, text } });
+    if (data.error) { toast('AI error: ' + data.error); return; }
+    const reply = (data.reply || '').trim();
+    if (!reply) { toast('empty AI response'); return; }
+
+    // Replace text
+    if (aiTarget.selected && el.tagName !== 'TEXTAREA') {
+      const full = el.textContent;
+      el.textContent = full.replace(aiTarget.selected, reply);
+    } else if (el.tagName === 'TEXTAREA') {
+      el.value = reply;
+      el.dispatchEvent(new Event('input'));
+    } else {
+      el.textContent = reply;
+    }
+    el.dispatchEvent(new Event('input'));
+    markDirty();
+    toast('rewritten');
+  } catch(e) {
+    toast('AI error: ' + e.message);
+  } finally {
+    indicator.remove();
+  }
+}
+
+// ---- Init ----
+checkFirstRun();
+fillSettingsForm();
+loadAll();
+</script>
+</body>
+</html>

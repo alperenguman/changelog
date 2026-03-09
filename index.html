@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHANGELOG — Project Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#000000;--bg2:#060606;--bg3:#0a0a0a;--bg4:#0e0e0e;
+  --text:#d4d4d4;--text-dim:#6a6a78;--text-bright:#f0f0f0;
+  --accent:#34d399;--accent2:#2ab886;--accent-dim:rgba(52,211,153,.08);
+  --accent-glow:rgba(52,211,153,.2);
+  --border:#151518;--border2:#1e1e24;
+  --red:#e5484d;--yellow:#e8b820;--blue:#3a1a1e;
+  --mono:'Fragment Mono',monospace;--display:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--mono);background:var(--bg);color:var(--text);line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+.site-header{z-index:100;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);flex-shrink:0}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 1.5rem;position:relative}
+.logo{font-family:var(--display);font-size:1.03rem;font-weight:700;color:var(--accent);letter-spacing:.03em;display:flex;align-items:center;gap:.5rem}
+.blink{animation:blink 1.1s step-end infinite}
+.logo-input{display:none;color:var(--text-bright);outline:none;caret-color:transparent;white-space:nowrap}
+.logo.typing .logo-blink{display:none}
+.logo.typing .logo-input{display:inline}
+.logo.typing .logo-input-cursor{display:inline}
+.logo-input-cursor{display:none}
+@keyframes blink{50%{opacity:0}}
+.nav-links{display:flex;gap:1.2rem}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a:focus{color:var(--accent);outline:none}
+.nav-links a.nav-selected{color:var(--accent)}
+.nav-links a.nav-active{color:var(--text-bright)}
+.nav-links a:not(.nav-active){color:var(--text-dim);opacity:.4}
+.nav-links a:not(.nav-active):hover{opacity:.7;color:var(--text-dim)}
+
+.hero{max-width:1400px;margin:0 auto;padding:2.5rem 1.5rem 1.5rem;flex-shrink:0;width:100%}
+.hero h1{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.7rem);color:var(--text-bright);line-height:1.2;margin-bottom:.5rem}
+.hero h1 .highlight{color:var(--accent)}
+.hero p{color:var(--text);font-size:.98rem;max-width:520px;margin-bottom:1.2rem}
+.hero-meta{display:flex;gap:1.5rem;font-size:.86rem;color:var(--text-dim)}
+.hero-meta span{display:flex;align-items:center;gap:.3rem}
+.hero-meta .dot{width:5px;height:5px;background:var(--accent);box-shadow:0 0 6px var(--accent-glow)}
+
+.main-content{max-width:1400px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:1fr 320px;gap:1.5rem;flex:1;min-height:0;width:100%}
+.main-content.projects-only{grid-template-columns:1fr}
+.main-content.thoughts-only{grid-template-columns:1fr}
+.projects-section{min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.projects-section::-webkit-scrollbar{display:none}
+.thoughts-section{min-width:0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.thoughts-section::-webkit-scrollbar{display:none}
+.projects-section.hidden{display:none}
+.thoughts-section.hidden{display:none}
+
+.section-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.16em;color:var(--text-dim);margin-bottom:1rem}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.75rem}
+
+.project-card{background:var(--bg2);border:1px solid var(--border);overflow:hidden;cursor:pointer;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease,border-color 0s,box-shadow 0s}
+.project-card.visible{opacity:1;transform:translateY(0)}
+.project-card:hover,.project-card:focus{border-color:var(--accent);box-shadow:0 0 20px rgba(52,211,153,.04);outline:none}
+.card-image{width:100%;height:160px;overflow:hidden;position:relative}
+.card-image img{width:100%;height:100%;object-fit:cover;transition:transform .4s;filter:saturate(.7) brightness(.85)}
+.project-card:hover .card-image img{transform:scale(1.04);filter:saturate(.8) brightness(.9)}
+.card-image::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg2) 0%,transparent 60%)}
+.card-image img{animation:diffuseIn 1.2s ease-out both}
+.project-card:nth-child(2) .card-image img{animation-delay:.15s}
+.project-card:nth-child(3) .card-image img{animation-delay:.3s}
+@keyframes diffuseIn{0%{filter:blur(30px) saturate(0) brightness(.3);opacity:0;transform:scale(1.1)}60%{filter:blur(8px) saturate(.4) brightness(.6);opacity:.7}100%{filter:blur(0) saturate(.7) brightness(.85);opacity:1;transform:scale(1)}}
+
+.card-body{padding:.75rem .85rem .85rem}
+.card-name{font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--text-bright);margin-bottom:.3rem;display:flex;align-items:center;gap:.45rem}
+.card-version{font-size:.75rem;background:var(--accent-dim);color:var(--accent);padding:1px 6px;font-weight:500;letter-spacing:.02em}
+.card-desc{font-size:.92rem;color:var(--text);margin-bottom:.5rem;line-height:1.45}
+.card-footer{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--text-dim);border-top:1px solid var(--border);padding-top:.5rem}
+.card-footer .updated{display:flex;align-items:center;gap:.3rem}
+.card-links{display:flex;gap:.6rem;align-items:center}
+.card-links a{color:var(--accent);text-decoration:none;transition:color .1s;font-size:.8rem;display:flex;align-items:center;gap:.2rem}
+.card-links a:hover,.card-links a:focus{color:var(--text-bright);outline:none}
+.card-arrow{color:var(--accent);transition:transform 0s;font-size:.92rem}
+.project-card:hover .card-arrow{transform:translateX(3px)}
+
+.thoughts-grid{display:flex;flex-direction:column;gap:.5rem}
+.thoughts-only .thoughts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:.75rem}
+.thought-card{background:var(--bg2);border:1px solid var(--border);padding:.75rem;transition:border-color 0s;cursor:pointer}
+.thought-card:hover,.thought-card:focus{border-color:var(--accent);outline:none}
+.thought-date{font-size:.75rem;color:var(--text-dim);margin-bottom:.3rem;letter-spacing:.05em}
+.thought-title{font-size:.98rem;color:var(--text-bright);margin-bottom:.25rem;font-weight:600}
+.thought-preview{font-size:.86rem;color:var(--text);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.thought-tags{display:flex;gap:.3rem;margin-top:.4rem;flex-wrap:wrap}
+.thought-tag{font-size:.7rem;color:var(--accent);background:var(--accent-dim);padding:1px 5px;letter-spacing:.05em}
+.thought-card-footer{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font-size:.7rem;color:var(--text-dim)}
+.thought-card-footer .card-arrow{color:var(--accent);font-size:.8rem;margin-left:auto}
+
+/* Private content blur */
+.private-blur .card-image img{filter:blur(16px) saturate(0) brightness(.4) !important}
+.private-blur .card-name,.private-blur .card-desc,.private-blur .thought-title,.private-blur .thought-preview{filter:blur(5px);user-select:none}
+.private-blur .card-footer,.private-blur .thought-tags,.private-blur .thought-card-footer{filter:blur(4px);user-select:none}
+.private-blur::after{content:'';position:absolute;inset:0;z-index:1}
+.private-blur{position:relative;cursor:default}
+.private-badge{position:absolute;top:.5rem;right:.5rem;z-index:2;font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);background:var(--bg3);border:1px solid var(--border);padding:2px 6px}
+.private-detail-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:3rem 1rem;color:var(--text-dim);font-size:.88rem;text-align:center}
+.private-detail-lock .lock-icon{font-size:1.5rem;opacity:.3}
+.private-block{border:1px dashed var(--border);padding:.8rem 1rem;color:var(--text-dim);font-size:.78rem;cursor:pointer;transition:border-color .2s,color .2s;text-align:center;margin:.5rem 0}
+.private-block:hover{border-color:var(--accent);color:var(--text)}
+.unlock-btn{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:.8rem;padding:.4rem 1rem;cursor:pointer;transition:border-color .2s,color .2s}
+.unlock-btn:hover{border-color:var(--accent);color:var(--accent)}
+.content-blurred{filter:blur(6px);user-select:none;pointer-events:none}
+
+.detail-nav{position:sticky;top:1.4rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0;margin-top:6.65rem}
+.detail-nav-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:.5rem;text-align:right}
+.detail-nav-item{display:block;padding:.35rem 0;font-size:.86rem;color:var(--text-dim);cursor:pointer;transition:color 0s;text-decoration:none;border:none;background:none;font-family:var(--mono);width:100%;text-align:right}
+.detail-nav-item:hover{color:var(--accent)}
+.detail-nav-item.active{color:var(--text-bright)}
+.detail-nav-date{font-size:.7rem;color:var(--text-dim);opacity:.5}
+
+.detail-container.thought-detail{grid-template-columns:190px 1fr 190px}
+.thought-detail-content{min-width:0;overflow:hidden;padding:.5rem 0}
+.toc-panel{position:sticky;top:1rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0}
+.toc-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:.5rem}
+.toc-item{display:block;padding:.25rem 0;font-size:.83rem;color:var(--text-dim);cursor:pointer;transition:color 0s;text-decoration:none;border:none;background:none;font-family:var(--mono);width:100%;text-align:left}
+.toc-item:hover{color:var(--accent)}
+.thought-detail-content .thought-hero-title{font-family:var(--display);font-size:1.5rem;color:var(--text-bright);margin-bottom:.25rem}
+.thought-detail-content .thought-hero-date{font-size:.8rem;color:var(--text-dim);margin-bottom:1.25rem}
+.thought-detail-content .thought-block-text{font-size:.94rem;color:var(--text);line-height:1.7;margin-bottom:1rem}
+.thought-detail-content .thought-block-heading{font-family:var(--display);font-size:1.3rem;color:var(--text-bright);font-weight:700;margin:1.5rem 0 .6rem;scroll-margin-top:1rem}
+.thought-detail-content .thought-block-subheading{font-family:var(--display);font-size:1.15rem;color:var(--text-bright);font-weight:400;margin:1.2rem 0 .5rem;scroll-margin-top:1rem}
+.thought-detail-content .thought-block-image{margin:.75rem 1rem;overflow:hidden;cursor:pointer;position:relative;max-width:calc(100% - 2rem)}
+.thought-detail-content .thought-block-image img{width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2);filter:saturate(.7) brightness(.8)}
+.thought-detail-content .thought-block-image:hover img{filter:saturate(.8) brightness(.85)}
+.thought-detail-content .thought-block-file{display:flex;align-items:center;gap:.5rem;padding:.6rem .75rem;background:var(--bg3);border:1px solid var(--border);margin-bottom:.75rem;font-size:.86rem;text-decoration:none;color:var(--text-dim);transition:border-color .15s}
+.thought-detail-content .thought-block-file:hover{border-color:var(--accent)}
+.thought-detail-content .thought-block-file .file-icon{color:var(--accent);font-size:.98rem}
+.thought-detail-content .thought-block-file .file-name{color:var(--text-bright);flex:1}
+.thought-detail-content .thought-block-file .file-size{font-size:.75rem;color:var(--text-dim)}
+.thought-detail-content .thought-block-file .file-dl{color:var(--accent);font-size:.75rem}
+.sidebar-downloads{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.sidebar-dl-item{display:flex;align-items:center;justify-content:space-between;padding:.3rem 0;font-size:.8rem;color:var(--accent);text-decoration:none;transition:color 0s}
+.sidebar-dl-item:hover{color:var(--text-bright)}
+.sidebar-dl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-dl-size{font-size:.7rem;color:var(--text-dim);flex-shrink:0;margin-left:.4rem}
+.thought-meta-panel{position:sticky;top:1rem;height:fit-content;padding:.5rem 0}
+.thought-meta-panel .meta-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:.35rem}
+.thought-meta-panel .meta-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem}
+.thought-meta-panel .meta-links{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+.toc-item.is-heading{font-weight:600;color:var(--text-bright)}
+.toc-item.is-sub{padding-left:0;font-weight:400;color:var(--text-dim)}
+
+.stream-text{overflow:hidden;white-space:pre-wrap;word-wrap:break-word}
+.stream-char{opacity:0;animation:charIn .04s ease forwards}
+@keyframes charIn{to{opacity:1}}
+
+.detail-overlay{position:fixed;inset:0;z-index:200;background:#000000;opacity:0;pointer-events:none;transition:opacity .25s;overflow-y:auto}
+.detail-overlay.active{opacity:1;pointer-events:auto}
+.detail-top{max-width:1400px;margin:0 auto;padding:.75rem 1.5rem .75rem;display:flex;justify-content:flex-end}
+.detail-container{max-width:1400px;margin:0 auto;padding:0 1.5rem 1.5rem;display:grid;grid-template-columns:190px 1fr 190px;gap:1.5rem}
+.detail-close{position:fixed;top:.75rem;right:calc(max((100vw - 1400px)/2, 0px) + 1.5rem);background:var(--bg3);border:1px solid var(--border);color:var(--text-dim);width:30px;height:30px;cursor:pointer;display:grid;place-items:center;font-size:.92rem;font-family:var(--mono);z-index:210;transition:border-color .2s,color .2s;padding:0;margin:0;line-height:0;box-sizing:border-box}
+.detail-close:hover{border-color:var(--red);color:var(--red)}
+.detail-close:focus{outline:none}
+
+.timeline-panel{position:sticky;top:1rem;height:fit-content;max-height:calc(100vh - 2rem);overflow-y:auto;padding:.5rem 0;margin-top:6.35rem}
+.timeline-header{font-family:var(--display);font-size:1.1rem;color:var(--text-bright);margin-bottom:.15rem}
+.timeline-sub{font-size:.8rem;color:var(--text);margin-bottom:.6rem;line-height:1.4}
+.timeline-links{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.timeline-link{color:var(--accent);text-decoration:none;font-size:.8rem;display:flex;align-items:center;gap:.35rem;transition:color .15s;letter-spacing:.03em}
+.timeline-link:hover,.timeline-link:focus{color:var(--text-bright);outline:none}
+.timeline-link svg{width:14px;height:14px;flex-shrink:0}
+.timeline-track{position:relative;padding-left:1.25rem}
+.timeline-track::before{content:'';position:absolute;left:3px;top:0;bottom:0;width:1px;background:var(--border)}
+.timeline-item{position:relative;padding:.35rem 0;cursor:pointer;transition:all .2s}
+.timeline-item::before{content:'';position:absolute;left:-1.25rem;top:50%;transform:translate(0,-50%);width:7px;height:7px;border:1.5px solid var(--border2);background:var(--bg);transition:all .2s;z-index:1}
+.timeline-item:hover::before,.timeline-item.active::before{border-color:var(--accent);background:var(--accent);box-shadow:0 0 8px var(--accent-glow)}
+.timeline-item:focus{outline:none}
+.timeline-item:focus .tl-label{color:var(--accent)}
+.timeline-item .tl-label{font-size:.92rem;font-weight:600;color:var(--text-dim);transition:color .2s}
+.timeline-item .tl-date{font-size:.75rem;color:var(--text-dim);opacity:.4}
+.timeline-item:hover .tl-label,.timeline-item.active .tl-label{color:var(--accent)}
+.timeline-item.active .tl-label{color:var(--text-bright)}
+.timeline-item.is-thought::before{width:5px;height:5px;border-radius:50%;border-color:var(--border)}
+.timeline-item.is-thought .tl-label{font-size:.8rem;font-weight:400;font-style:italic}
+.timeline-item.is-thought:hover::before{border-color:var(--accent);background:var(--accent)}
+
+.thoughts-toggle{display:flex;align-items:center;gap:.4rem;margin-bottom:.75rem;margin-top:.25rem}
+.thoughts-toggle button{background:var(--bg3);border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:.78rem;padding:2px 8px;cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.thoughts-toggle button:hover,.thoughts-toggle button:focus{border-color:var(--accent);color:var(--accent);outline:none}
+.thoughts-toggle button.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.thoughts-toggle label{font-size:.78rem;color:var(--text-dim)}
+
+.content-panel{padding:.5rem 0;min-width:0;overflow:hidden}
+.content-panel-header{margin-bottom:1.25rem}
+.content-panel-header h2{font-family:var(--display);font-size:1.5rem;color:var(--text-bright);margin-bottom:.15rem}
+.content-panel-header .version-tag{font-size:.92rem;color:var(--accent);margin-bottom:.25rem}
+.content-panel-header .release-date{font-size:.8rem;color:var(--text-dim)}
+
+.entry-block{margin-bottom:1rem;padding:.85rem;background:var(--bg3);border:1px solid var(--border);animation:fadeSlide .35s ease both}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.entry-block h3{font-size:1rem;color:var(--text-bright);margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
+.entry-block h3 .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;padding:1px 5px;font-weight:700}
+.tag-feat{background:rgba(52,211,153,.1);color:var(--accent)}
+.tag-fix{background:rgba(255,48,80,.1);color:var(--red)}
+.tag-perf{background:rgba(58,26,30,.3);color:var(--blue)}
+.tag-break{background:rgba(232,184,32,.1);color:var(--yellow)}
+.entry-block p{font-size:.94rem;color:var(--text);line-height:1.55;margin-bottom:.5rem}
+
+.thought-inline{margin-bottom:1rem;padding:.65rem .85rem;background:var(--bg2);border-left:2px solid var(--accent-dim);animation:fadeSlide .35s ease both}
+.thought-inline .thought-inline-date{font-size:.75rem;color:var(--text-dim);margin-bottom:.2rem}
+.thought-inline .thought-inline-text{font-size:.9rem;color:var(--text);line-height:1.5;font-style:italic}
+
+.code-wrapper{position:relative;margin:.75rem 1rem;overflow:hidden;border:1px solid var(--border);max-width:calc(100% - 2rem)}
+.code-toolbar{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:.25rem .6rem;border-bottom:1px solid var(--border)}
+.code-lang{font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em}
+.copy-btn{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:.75rem;padding:1px 7px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.25rem}
+.copy-btn:hover,.copy-btn:focus{border-color:var(--accent);color:var(--accent);outline:none}
+.copy-btn.copied{border-color:var(--accent);color:var(--accent)}
+pre.code-block{background:rgba(0,0,0,.6);padding:.65rem;margin:0;overflow-x:auto;font-size:.9rem;line-height:1.6;tab-size:2}
+pre.code-block code{font-family:var(--mono)}
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}
+.cm{color:#505060;font-style:italic}.op{color:#89ddff}.type{color:#ffcb6b}
+.prop{color:#f07178}.const{color:#ff5370}
+
+.entry-image{margin:.5rem 1rem;overflow:hidden;cursor:pointer;position:relative;max-width:calc(100% - 2rem)}
+.entry-image img{width:100%;display:block;border:1px solid var(--border2);padding:6px;background:var(--bg2);transition:transform .3s;filter:saturate(.7) brightness(.8)}
+.entry-image:hover img{transform:scale(1.01);filter:saturate(.8) brightness(.85)}
+.entry-image::after{content:'expand';position:absolute;top:.35rem;right:.35rem;background:rgba(0,0,0,.8);color:var(--text-dim);padding:1px 6px;font-size:.7rem;font-family:var(--mono);opacity:0;transition:opacity .2s}
+.entry-image:hover::after{opacity:1}
+.entry-image img.diffuse{animation:diffuseInEntry .9s ease-out both}
+@keyframes diffuseInEntry{0%{filter:blur(40px) saturate(0) brightness(.2);opacity:0;transform:scale(1.08)}50%{filter:blur(12px) saturate(.3) brightness(.5);opacity:.6}100%{filter:blur(0) saturate(.7) brightness(.8);opacity:1;transform:scale(1)}}
+
+.lightbox{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;cursor:zoom-out}
+.lightbox.active{opacity:1;pointer-events:auto}
+.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain;box-shadow:0 0 80px rgba(0,0,0,.8);animation:diffuseInLightbox .6s ease-out both}
+@keyframes diffuseInLightbox{0%{filter:blur(30px) brightness(.3);opacity:0;transform:scale(.95)}100%{filter:blur(0) brightness(1);opacity:1;transform:scale(1)}}
+.lightbox-close{position:absolute;top:1rem;right:1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text-dim);width:30px;height:30px;min-width:30px;min-height:30px;max-width:30px;max-height:30px;cursor:pointer;display:grid;place-items:center;font-size:.92rem;font-family:var(--mono);transition:border-color .2s,color .2s;padding:0;margin:0;line-height:0;box-sizing:border-box}
+.lightbox-close:hover{border-color:var(--red);color:var(--red)}
+.lightbox-close:focus{outline:none}
+
+@media(max-width:768px){
+  .main-content{grid-template-columns:1fr;overflow-y:auto}
+  .projects-section,.thoughts-section{overflow-y:visible;min-height:auto}
+  .thoughts-grid{grid-template-columns:1fr}
+  .hero{padding:1.5rem 1rem 1rem}
+  .hero h1{font-size:1.6rem}
+  .section-tabs{margin-bottom:1rem}
+  .section-tab{padding:.5rem .8rem;font-size:.78rem}
+  .detail-close{right:1rem}
+  .detail-top{padding:.5rem 1rem 0}
+  .detail-chat-area{margin-left:0}
+  .detail-chat-drop{padding:0 1rem;padding-left:1rem}
+  .detail-container{grid-template-columns:1fr;padding:0 1rem 1rem;gap:.75rem}
+  .detail-nav{display:none}
+  .detail-close{width:28px;height:28px;font-size:.82rem}
+  .timeline-panel{position:relative;top:0;max-height:none;padding:0;margin-top:0;margin-bottom:.75rem;order:-1}
+  .timeline-header{font-size:1rem;margin-bottom:.1rem}
+  .timeline-sub{font-size:.75rem;margin-bottom:.4rem}
+  .timeline-links{flex-direction:row;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem;padding-bottom:.5rem}
+  .timeline-link{font-size:.75rem}
+  .timeline-track{display:flex;flex-wrap:wrap;gap:.3rem;padding-left:0}
+  .timeline-track::before{display:none}
+  .timeline-item{padding:.2rem .5rem;border:1px solid var(--border)}
+  .timeline-item::before{display:none}
+  .projects-grid{grid-template-columns:1fr}
+  .detail-container.thought-detail{grid-template-columns:1fr}
+  .thought-detail-content .thought-hero-title{font-size:1.2rem}
+  .thought-detail-content .thought-block-heading{font-size:1.1rem}
+  .thought-detail-content .thought-block-subheading{font-size:1rem}
+  .thought-detail-content .thought-block-image{margin:.5rem 0;max-width:100%}
+  .entry-image{margin:.5rem 0;max-width:100%}
+  .code-wrapper{margin:.5rem 0;max-width:100%}
+  .sidebar-downloads{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border)}
+  .toc-panel{display:none}
+  .sidebar-sections{display:none}
+  .content-panel-header h2{font-size:1.2rem}
+  .entry-block{padding:.65rem}
+  .card-image{height:140px}
+  .card-body{padding:.6rem .7rem .7rem}
+  .card-name{font-size:1rem}
+  .card-desc{font-size:.85rem}
+  .thought-title{font-size:.92rem}
+  .thought-preview{font-size:.82rem}
+  .thoughts-toggle{flex-wrap:wrap}
+}
+
+.site-footer{max-width:1400px;margin:0 auto;padding:1rem 1.5rem;border-top:1px solid var(--border);text-align:center;font-size:.78rem;color:var(--text-dim);flex-shrink:0;width:100%}
+
+/* Chat UI */
+.header-chat-panel{max-width:1400px;margin:0 auto;padding:0 1.5rem;display:none;flex-shrink:1;width:100%;overflow:hidden}
+.header-chat-panel.open{display:block}
+.header-chat-inner{border-bottom:1px solid var(--border);padding:.5rem 0 .75rem}
+.chat-panel{margin-top:.5rem;display:none;flex-direction:column;gap:.5rem;max-height:min(300px,25vh);overflow-y:auto;scrollbar-width:none}
+.chat-panel::-webkit-scrollbar{display:none}
+.chat-panel.open{display:flex}
+.chat-msg{font-size:.86rem;line-height:1.6;padding:.5rem 0;animation:fadeSlide .25s ease both}
+.chat-msg.user{color:var(--text-dim);font-style:italic}
+.chat-msg.user::before{content:'> ';color:var(--accent);opacity:.4}
+.chat-msg.assistant{color:var(--text);border-left:2px solid var(--accent);padding-left:.7rem;margin-left:0}
+.chat-msg.error{color:var(--red);font-size:.8rem;opacity:.6}
+.chat-msg.assistant p{margin-bottom:.4rem}
+.chat-msg.assistant p:last-child{margin-bottom:0}
+.chat-msg.assistant code{background:var(--bg3);padding:1px 4px;font-size:.82rem;color:var(--accent)}
+.chat-msg.assistant pre{background:var(--bg3);padding:.4rem .6rem;margin:.3rem 0;overflow-x:auto;font-size:.8rem;border:1px solid var(--border)}
+.chat-msg.assistant pre code{background:none;padding:0;color:var(--text-bright)}
+.chat-typing{display:flex;gap:4px;padding:.3rem 0 .3rem .7rem;align-items:center;border-left:2px solid var(--accent)}
+.chat-typing span{width:4px;height:4px;background:var(--accent);opacity:.3;animation:typingDot .8s ease-in-out infinite}
+.chat-typing span:nth-child(2){animation-delay:.15s}
+.chat-typing span:nth-child(3){animation-delay:.3s}
+@keyframes typingDot{0%,100%{opacity:.3}50%{opacity:1}}
+.chat-clear{background:none;border:none;color:var(--text-dim);font-family:var(--mono);font-size:.65rem;cursor:pointer;opacity:0;transition:opacity .15s;padding:.15rem 0}
+.chat-panel.open ~ .chat-meta .chat-clear{opacity:.3}
+.chat-clear:hover{opacity:1;color:var(--red)}
+.chat-meta{display:flex;gap:.5rem;align-items:center;margin-top:.2rem}
+
+/* Detail chat - inline in top bar */
+.detail-chat-area{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;margin-left:calc(190px + 1.5rem)}
+.detail-chat-input{display:inline;color:var(--text-bright);font-family:var(--mono);font-size:.88rem;outline:none;caret-color:transparent;white-space:nowrap}
+.detail-chat-input:empty::before{content:attr(data-ph);color:var(--text-dim);opacity:.25;font-style:italic}
+.detail-chat-cursor{color:var(--accent);font-weight:700}
+.detail-chat-drop{max-width:1400px;margin:0 auto;padding:0 1.5rem;padding-left:calc(1.5rem + 190px + 1.5rem);display:none}
+.detail-chat-drop.open{display:block}
+.detail-chat-drop .chat-panel{max-height:min(300px,25vh)}
+.detail-chat-drop .chat-meta{margin-bottom:0}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo" id="logoWrap">~/changelog<span class="blink logo-blink">_</span><span class="logo-input" id="logoInput" contenteditable="plaintext-only" spellcheck="false" tabindex="-1"></span><span class="logo-input-cursor blink">_</span></div>
+    <nav class="nav-links">
+      <a href="#" tabindex="0" onclick="event.preventDefault();toggleSection('projects')" id="navProjects" class="nav-active">Projects</a>
+      <a href="#" tabindex="0" onclick="event.preventDefault();toggleSection('thoughts')" id="navThoughts" class="nav-active">Thoughts</a>
+    </nav>
+  </div>
+</header>
+<div class="header-chat-panel" id="headerChatPanel">
+  <div class="header-chat-inner">
+    <div class="chat-panel" id="heroChatPanel"></div>
+    <div class="chat-meta">
+      <button class="chat-clear" id="heroChatClear">clear</button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <h1><span id="heroPrefix">Project</span> <span class="highlight">Changelog</span></h1>
+  <p>Version history and release notes. Click any project to explore its timeline.</p>
+  <div class="hero-meta">
+    <span><span class="dot"></span><span id="projectCount">0</span> active projects</span>
+    <span><span id="monthUpdates">0</span> updates this month</span>
+  </div>
+</section>
+
+<div class="main-content" id="mainContent">
+  <section class="projects-section" id="projects">
+    <div class="section-label">// projects</div>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </section>
+
+  <section class="thoughts-section" id="thoughts">
+    <div class="section-label">// thoughts</div>
+    <div class="thoughts-grid" id="thoughtsList"></div>
+  </section>
+</div>
+
+<div class="detail-overlay" id="detailOverlay">
+  <button class="detail-close" id="detailClose" aria-label="Close" tabindex="0">&#215;</button>
+  <div class="detail-top">
+    <div class="detail-chat-area">
+      <span class="detail-chat-input" id="detailChatInput" contenteditable="plaintext-only" spellcheck="false" tabindex="-1" data-ph="ask about this..."></span><span class="detail-chat-cursor blink">_</span>
+    </div>
+  </div>
+  <div class="detail-chat-drop" id="detailChatDrop">
+    <div class="chat-panel" id="detailChatPanel"></div>
+    <div class="chat-meta">
+      <button class="chat-clear" id="detailChatClear">clear</button>
+    </div>
+  </div>
+  <div class="detail-container">
+    <nav class="detail-nav" id="detailNav"></nav>
+    <main class="content-panel" id="contentPanel"></main>
+    <aside class="timeline-panel" id="timelinePanel"></aside>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" aria-label="Close" tabindex="0">&#215;</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<footer class="site-footer">changelog v2.0 <span style="margin:0 .4rem;opacity:.3">&middot;</span> <a href="#" onclick="event.preventDefault();document.getElementById('termsOverlay').classList.add('active');document.body.style.overflow='hidden'" style="color:var(--text-dim);text-decoration:none;opacity:.4;transition:opacity .15s" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='.4'">terms</a></footer>
+
+<div class="detail-overlay" id="termsOverlay" style="z-index:300">
+  <div class="detail-top">
+    <button class="detail-close" onclick="document.getElementById('termsOverlay').classList.remove('active');document.body.style.overflow=''">&#215;</button>
+  </div>
+  <div style="max-width:680px;margin:0 auto;padding:0 1.5rem 3rem">
+    <h2 style="font-family:var(--display);font-size:1.3rem;color:var(--text-bright);margin-bottom:.25rem">Terms of Use</h2>
+    <p style="font-size:.75rem;color:var(--text-dim);margin-bottom:1.5rem">Last updated: 2026-03-06</p>
+    <div style="font-size:.84rem;color:var(--text);line-height:1.7">
+      <p style="margin-bottom:.8rem">This website is a personal project archive and blog maintained by an individual. By accessing or using this site, you agree to these terms.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">1. As-Is Disclaimer</h3>
+      <p style="margin-bottom:.8rem">All content, code, files, downloads, and materials on this site are provided "AS IS" and "AS AVAILABLE" without warranties of any kind, either express or implied. This includes, without limitation, implied warranties of merchantability, fitness for a particular purpose, and non-infringement.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">2. Limitation of Liability</h3>
+      <p style="margin-bottom:.8rem">Under no circumstances shall the site owner be liable for any direct, indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use this site or any content, code, files, or materials obtained from it. This includes but is not limited to damages for loss of data, revenue, profits, or business interruption, even if advised of the possibility of such damages.</p>
+      <p style="margin-bottom:.8rem">You use all code, scripts, files, 3D models, and other downloadable materials entirely at your own risk.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">3. Not Professional Advice</h3>
+      <p style="margin-bottom:.8rem">Nothing on this site constitutes professional, legal, financial, medical, or engineering advice. All content represents personal opinions, experiments, and notes. Do not rely on any content here for professional decision-making.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">4. Code and Downloads</h3>
+      <p style="margin-bottom:.8rem">Any code, scripts, models, or files shared on this site are experimental and provided for educational and informational purposes only. They are not guaranteed to be correct, secure, complete, or suitable for any purpose. You are solely responsible for reviewing, testing, and validating any code or files before use in any context.</p>
+      <p style="margin-bottom:.8rem">The site owner assumes no responsibility for any damage, data loss, security vulnerabilities, or other consequences resulting from the use of any materials downloaded from this site.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">5. Intellectual Property</h3>
+      <p style="margin-bottom:.8rem">All original content on this site — including text, code, images, and design — is owned by the site owner. You may not reproduce, distribute, or create derivative works from this content without explicit permission, except where otherwise licensed.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">6. External Links</h3>
+      <p style="margin-bottom:.8rem">This site may contain links to third-party websites or resources. The site owner has no control over and assumes no responsibility for the content, privacy policies, or practices of any third-party sites.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">7. Indemnification</h3>
+      <p style="margin-bottom:.8rem">You agree to indemnify and hold harmless the site owner from any claims, damages, losses, or expenses (including legal fees) arising from your use of this site or violation of these terms.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">8. Changes</h3>
+      <p style="margin-bottom:.8rem">These terms may be updated at any time without notice. Continued use of the site constitutes acceptance of any changes.</p>
+      <h3 style="font-family:var(--display);font-size:1rem;color:var(--text-bright);margin:1.25rem 0 .4rem">9. Governing Law</h3>
+      <p style="margin-bottom:.8rem">These terms shall be governed by and construed in accordance with applicable law, without regard to conflict of law principles.</p>
+    </div>
+  </div>
+</div>
+
+<!--SITE_DATA_START-->
+<script id="siteData" type="application/json">
+{
+  "projects": [],
+  "thoughts": []
+}
+</script>
+<!--SITE_DATA_END-->
+
+<script>
+const SITE_DATA = JSON.parse(document.getElementById('siteData').textContent);
+const projects = SITE_DATA.projects || [];
+const thoughts = (SITE_DATA.thoughts || []).sort((a, b) => b.date.localeCompare(a.date));
+let showThoughts = true;
+let currentProject = null;
+let currentItemIdx = 0;
+
+document.getElementById('projectCount').textContent = projects.length;
+
+// Count updates this month
+const now = new Date();
+const thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+let monthCount = 0;
+projects.forEach(p => {
+  (p.timeline || []).forEach(item => {
+    if (item.date && item.date.startsWith(thisMonth)) monthCount++;
+  });
+});
+thoughts.forEach(t => {
+  if (t.date && t.date.startsWith(thisMonth)) monthCount++;
+});
+document.getElementById('monthUpdates').textContent = monthCount;
+
+function toggleSection(section) {
+  const mc = document.getElementById('mainContent');
+  const ps = document.getElementById('projects');
+  const ts = document.getElementById('thoughts');
+  const np = document.getElementById('navProjects');
+  const nt = document.getElementById('navThoughts');
+
+  // Toggle selected highlight
+  np.classList.toggle('nav-selected', section === 'projects');
+  nt.classList.toggle('nav-selected', section === 'thoughts');
+
+  // If clicking the already-solo section, show both again
+  const pHidden = ps.classList.contains('hidden');
+  const tHidden = ts.classList.contains('hidden');
+
+  if (section === 'projects' && !pHidden && tHidden) {
+    // Projects is solo, clicking it again — show both
+    ts.classList.remove('hidden');
+    nt.classList.add('nav-active');
+    np.classList.remove('nav-selected');
+    nt.classList.remove('nav-selected');
+  } else if (section === 'thoughts' && pHidden && !tHidden) {
+    // Thoughts is solo, clicking it again — show both
+    ps.classList.remove('hidden');
+    np.classList.add('nav-active');
+    np.classList.remove('nav-selected');
+    nt.classList.remove('nav-selected');
+  } else {
+    // Hide the other section, show this one
+    if (section === 'projects') {
+      ps.classList.remove('hidden');
+      ts.classList.add('hidden');
+      np.classList.add('nav-active');
+      nt.classList.remove('nav-active');
+    } else {
+      ts.classList.remove('hidden');
+      ps.classList.add('hidden');
+      nt.classList.add('nav-active');
+      np.classList.remove('nav-active');
+    }
+  }
+
+  const pNow = ps.classList.contains('hidden');
+  const tNow = ts.classList.contains('hidden');
+  mc.classList.toggle('projects-only', !pNow && tNow);
+  mc.classList.toggle('thoughts-only', pNow && !tNow);
+
+  const prefix = document.getElementById('heroPrefix');
+  if (pNow && !tNow) prefix.textContent = 'Thought';
+  else prefix.textContent = 'Project';
+}
+
+function streamText(el, text, baseDelay, charSpeed) {
+  baseDelay = baseDelay || 0;
+  charSpeed = charSpeed || 12;
+  el.innerHTML = '';
+  el.classList.add('stream-text');
+  for (let i = 0; i < text.length; i++) {
+    const s = document.createElement('span');
+    s.className = 'stream-char';
+    s.textContent = text[i];
+    s.style.animationDelay = (baseDelay + i * charSpeed) + 'ms';
+    el.appendChild(s);
+  }
+}
+
+function escapeAttr(s) {
+  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function syntaxHighlight(code) {
+  return code
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/(\/\/.*$)/gm, '<span class="cm">$1</span>')
+    .replace(/(#.*$)/gm, '<span class="cm">$1</span>')
+    .replace(/\b(import|export|from|const|let|var|function|return|async|await|new|default|if|else)\b/g, '<span class="kw">$1</span>')
+    .replace(/(&lt;\/?[A-Z]\w*)/g, '<span class="type">$1</span>')
+    .replace(/"([^"]*)"/g, '<span class="str">"$1"</span>')
+    .replace(/'([^']*)'/g, '<span class="str">\'$1\'</span>')
+    .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+}
+
+// Get the visible timeline items (filtered by showThoughts toggle)
+function getVisibleTimeline(proj) {
+  if (showThoughts) return proj.timeline;
+  return proj.timeline.filter(item => item.type === 'release');
+}
+
+// Render project cards
+const grid = document.getElementById('projectsGrid');
+projects.forEach((proj, i) => {
+  const card = document.createElement('div');
+  card.className = 'project-card' + (proj.private ? ' private-blur' : '');
+  card.tabIndex = 0;
+  card.dataset.idx = i;
+  card.style.transitionDelay = (i * .08) + 's';
+  card.innerHTML =
+    (proj.private ? '<span class="private-badge">private</span>' : (proj.privateAccess ? '<span class="private-badge">+private</span>' : '')) +
+    '<div class="card-image"><img src="' + proj.image + '" alt="' + proj.name + '" loading="lazy"></div>' +
+    '<div class="card-body">' +
+      '<div class="card-name">' + proj.name + ' <span class="card-version">' + proj.latestVersion + '</span></div>' +
+      '<div class="card-desc">' + proj.desc + '</div>' +
+      '<div class="card-footer">' +
+        '<span class="updated">' + proj.updated + '</span>' +
+        '<div class="card-links">' +
+          (proj.github && !proj.private ? '<a href="' + proj.github + '" target="_blank" rel="noopener" title="GitHub" onclick="event.stopPropagation()"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>' : '') +
+          (proj.latestRelease && !proj.private ? '<a href="' + proj.latestRelease + '" target="_blank" rel="noopener" title="Latest release" onclick="event.stopPropagation()">dl</a>' : '') +
+          '<span class="card-arrow">-></span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  if (!proj.private) {
+    card.addEventListener('click', () => openProject(proj));
+    card.addEventListener('keydown', e => { if (e.key === 'Enter') openProject(proj); });
+  } else {
+    card.addEventListener('click', () => openProject(proj));
+  }
+  grid.appendChild(card);
+});
+
+// Render thought cards
+const thoughtsList = document.getElementById('thoughtsList');
+thoughts.forEach(t => {
+  const card = document.createElement('div');
+  card.className = 'thought-card' + (t.private ? ' private-blur' : '');
+  card.tabIndex = 0;
+  let h = (t.private ? '<span class="private-badge">private</span>' : (t.privateAccess ? '<span class="private-badge">+private</span>' : '')) +
+    '<div class="thought-date">' + t.date + '</div>' +
+    (t.title ? '<div class="thought-title">' + t.title + '</div>' : '') +
+    '<div class="thought-preview">' + t.body + '</div>';
+  if (t.tags && t.tags.length) {
+    h += '<div class="thought-tags">' + t.tags.map(tag => '<span class="thought-tag">' + tag + '</span>').join('') + '</div>';
+  }
+  h += '<div class="thought-card-footer"><span class="card-arrow">-></span></div>';
+  card.innerHTML = h;
+  card.addEventListener('click', () => openThought(t));
+  card.addEventListener('keydown', e => { if (e.key === 'Enter') openThought(t); });
+  thoughtsList.appendChild(card);
+});
+
+// Intersection observer for card animations
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: .08, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.project-card').forEach(c => observer.observe(c));
+
+let currentThought = null;
+
+function renderProjectNav(activeProj) {
+  const nav = document.getElementById('detailNav');
+  let html = '<div class="detail-nav-label">// projects</div>';
+  projects.forEach(p => {
+    html += '<button class="detail-nav-item' + (p.id === activeProj.id ? ' active' : '') + '" data-id="' + p.id + '">' + p.name + '</button>';
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.detail-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = projects.find(x => x.id === btn.dataset.id);
+      if (p) openProject(p);
+    });
+  });
+}
+
+function openProject(proj) {
+  currentProject = proj;
+  currentThought = null;
+  currentItemIdx = 0;
+  const overlay = document.getElementById('detailOverlay');
+  const container = document.querySelector('.detail-container');
+  container.classList.remove('thought-detail');
+  document.getElementById('timelinePanel').style.display = '';
+  document.getElementById('contentPanel').style.display = '';
+  renderProjectNav(proj);
+  if (proj.private && !proj.privateAccess && !isUnlocked()) {
+    renderPrivateLock('project');
+  } else {
+    renderProjectDetail(proj);
+  }
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('detailClose').focus();
+}
+
+function renderThoughtNav(activeThought) {
+  const nav = document.getElementById('detailNav');
+  let html = '<div class="detail-nav-label">// thoughts</div>';
+  thoughts.forEach(t => {
+    html += '<button class="detail-nav-item' + (t.id === activeThought.id ? ' active' : '') + '" data-id="' + t.id + '">' +
+      (t.title || t.date) + '<div class="detail-nav-date">' + t.date + '</div></button>';
+  });
+  nav.innerHTML = html;
+  nav.querySelectorAll('.detail-nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = thoughts.find(x => x.id === btn.dataset.id);
+      if (t) openThought(t);
+    });
+  });
+}
+
+function openThought(thought) {
+  currentThought = thought;
+  currentProject = null;
+  const overlay = document.getElementById('detailOverlay');
+  const container = document.querySelector('.detail-container');
+  container.classList.add('thought-detail');
+  renderThoughtNav(thought);
+  if (thought.private && !thought.privateAccess && !isUnlocked()) {
+    renderPrivateLock('thought');
+  } else {
+    renderThoughtDetail(thought);
+  }
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('detailClose').focus();
+}
+
+function renderThoughtDetail(thought) {
+  const contentPanel = document.getElementById('contentPanel');
+  const timelinePanel = document.getElementById('timelinePanel');
+
+  // Build content
+  let headingIdx = 0;
+  let contentHtml = '<div class="thought-detail-content">';
+  contentHtml += '<div class="thought-hero-title" id="thoughtTitle"></div>';
+  contentHtml += '<div class="thought-hero-date">' + thought.date + '</div>';
+
+  // Tags + links inline under date
+  if ((thought.tags && thought.tags.length) || (thought.links && thought.links.length)) {
+    contentHtml += '<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;align-items:center">';
+    if (thought.tags) thought.tags.forEach(tag => {
+      contentHtml += '<span class="thought-tag">' + tag + '</span>';
+    });
+    if (thought.links) thought.links.forEach(l => {
+      contentHtml += '<a class="timeline-link" href="' + l.url + '" target="_blank" rel="noopener" style="font-size:.75rem">' + l.label + '</a>';
+    });
+    contentHtml += '</div>';
+  }
+
+  const headings = [];
+  if (thought.content && thought.content.length) {
+    thought.content.forEach((block, bi) => {
+      if (block.type === 'text') {
+        contentHtml += '<p class="thought-block-text" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms">' + block.value + '</p>';
+      } else if (block.type === 'heading') {
+        const hid = 'th-' + headingIdx++;
+        headings.push({ id: hid, text: block.value, level: 'heading' });
+        contentHtml += '<h3 class="thought-block-heading" id="' + hid + '" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms">' + block.value + '</h3>';
+      } else if (block.type === 'subheading') {
+        const hid = 'th-' + headingIdx++;
+        headings.push({ id: hid, text: block.value, level: 'sub' });
+        contentHtml += '<h4 class="thought-block-subheading" id="' + hid + '" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms">' + block.value + '</h4>';
+      } else if (block.type === 'image') {
+        contentHtml += '<div class="thought-block-image" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms"><img src="' + block.src + '" alt="' + escapeAttr(block.alt || '') + '" loading="lazy"></div>';
+      } else if (block.type === 'code') {
+        contentHtml += '<div style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms"><div class="code-wrapper"><div class="code-toolbar"><span class="code-lang">' + block.lang + '</span><button class="copy-btn" tabindex="0">copy</button></div><pre class="code-block"><code>' + syntaxHighlight(block.content) + '</code></pre></div></div>';
+      } else if (block.type === 'file') {
+        contentHtml += '<a class="thought-block-file" href="' + block.url + '" target="_blank" rel="noopener" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms"><span class="file-icon">&darr;</span><span class="file-name">' + block.name + '</span>' + (block.size ? '<span class="file-size">' + block.size + '</span>' : '') + '<span class="file-dl">download</span></a>';
+      } else if (block.type === 'private') {
+        contentHtml += '<div class="private-block" onclick="promptUnlock()" style="animation:fadeSlide .35s ease both;animation-delay:' + (bi * 60) + 'ms">private section — unlock to view</div>';
+      }
+    });
+  } else {
+    contentHtml += '<p class="thought-block-text">' + thought.body + '</p>';
+  }
+
+  // Downloads section
+  contentHtml += '</div>';
+  contentPanel.innerHTML = contentHtml;
+  contentPanel.style.display = '';
+
+  // Right sidebar: downloads + TOC
+  let sidebarHtml = '';
+  if (thought.downloads && thought.downloads.length) {
+    sidebarHtml += '<div class="sidebar-downloads"><div class="toc-label">// downloads</div>';
+    thought.downloads.forEach(dl => {
+      if (dl.type === 'private') {
+        sidebarHtml += '<div class="sidebar-dl-item" style="opacity:.4;cursor:pointer" onclick="promptUnlock()">' +
+          '<span class="sidebar-dl-name">' + (dl.name || 'private file') + '</span>' +
+          '<span class="sidebar-dl-size">\u{1f512}</span></div>';
+      } else if (dl.url && dl.url.startsWith('dl/')) {
+        sidebarHtml += '<div class="sidebar-dl-item" style="cursor:pointer" onclick="downloadPrivateFile(\'' + dl.url + '\',\'' + escapeAttr(dl.name) + '\')">' +
+          '<span class="sidebar-dl-name">' + dl.name + '</span>' +
+          (dl.size ? '<span class="sidebar-dl-size">' + dl.size + '</span>' : '') +
+          '</div>';
+      } else {
+        sidebarHtml += '<a class="sidebar-dl-item" href="' + dl.url + '" target="_blank" rel="noopener">' +
+          '<span class="sidebar-dl-name">' + dl.name + '</span>' +
+          (dl.size ? '<span class="sidebar-dl-size">' + dl.size + '</span>' : '') +
+          '</a>';
+      }
+    });
+    sidebarHtml += '</div>';
+  }
+  if (headings.length) {
+    sidebarHtml += '<div class="sidebar-sections"><div class="toc-label">// sections</div>';
+    headings.forEach(h => {
+      sidebarHtml += '<button class="toc-item' + (h.level === 'heading' ? ' is-heading' : ' is-sub') + '" data-target="' + h.id + '">' + h.text + '</button>';
+    });
+    sidebarHtml += '</div>';
+  }
+  timelinePanel.innerHTML = sidebarHtml;
+  timelinePanel.style.display = '';
+
+  // Wire TOC clicks
+  timelinePanel.querySelectorAll('.toc-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const el = document.getElementById(btn.dataset.target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Stream the title
+  const titleEl = document.getElementById('thoughtTitle');
+  if (titleEl && thought.title) {
+    streamText(titleEl, thought.title, 0, 18);
+  }
+
+  // Wire up copy buttons
+  contentPanel.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const pre = btn.closest('.code-wrapper').querySelector('pre code');
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = 'copied';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = 'copy'; }, 2000);
+      });
+    });
+  });
+
+  // Wire up image lightbox
+  contentPanel.querySelectorAll('.thought-block-image').forEach(el => {
+    el.addEventListener('click', () => openLightbox(el.querySelector('img').src));
+  });
+}
+
+function renderProjectDetail(proj) {
+  const timeline = document.getElementById('timelinePanel');
+  const visible = getVisibleTimeline(proj);
+  const hasThoughts = proj.timeline.some(item => item.type === 'thought');
+
+  let linksHtml = '';
+  if (proj.github || proj.latestRelease) {
+    linksHtml = '<div class="timeline-links">';
+    if (proj.github) {
+      linksHtml += '<a class="timeline-link" href="' + proj.github + '" target="_blank" rel="noopener" tabindex="0"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> GitHub</a>';
+    }
+    if (proj.latestRelease) {
+      linksHtml += '<a class="timeline-link" href="' + proj.latestRelease + '" target="_blank" rel="noopener" tabindex="0"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 1a.5.5 0 0 1 .5.5v9.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 1 1 .708-.708L7.5 11.293V1.5A.5.5 0 0 1 8 1zM2 14.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/></svg> Latest Release</a>';
+    }
+    linksHtml += '</div>';
+  }
+
+  timeline.innerHTML =
+    '<div class="timeline-header">' + proj.name + '</div>' +
+    '<div class="timeline-sub">' + proj.desc + '</div>' +
+    linksHtml +
+    (hasThoughts ? '<div class="thoughts-toggle"><button id="thoughtsToggle" class="' + (showThoughts ? 'active' : '') + '" tabindex="0">thoughts</button><label>' + (showThoughts ? 'showing' : 'hidden') + '</label></div>' : '') +
+    '<div class="timeline-track">' +
+    visible.map((item, i) => {
+      if (item.type === 'private') {
+        return '<div class="timeline-item" data-idx="' + i + '" tabindex="0" style="opacity:.4;border-color:var(--border)">' +
+          '<div class="tl-label" style="font-size:.65rem">private</div></div>';
+      } else if (item.type === 'release') {
+        return '<div class="timeline-item' + (i === currentItemIdx ? ' active' : '') + '" data-idx="' + i + '" tabindex="0">' +
+          '<div class="tl-label">' + item.version + '</div>' +
+          '<div class="tl-date">' + item.date + '</div></div>';
+      } else {
+        return '<div class="timeline-item is-thought' + (i === currentItemIdx ? ' active' : '') + '" data-idx="' + i + '" tabindex="0">' +
+          '<div class="tl-date">' + item.date + '</div></div>';
+      }
+    }).join('') +
+    '</div>';
+
+  timeline.querySelectorAll('.timeline-item').forEach(el => {
+    el.addEventListener('click', () => selectTimelineItem(el));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') selectTimelineItem(el);
+      if (e.key === 'ArrowDown') { e.preventDefault(); const next = el.nextElementSibling; if (next) next.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); const prev = el.previousElementSibling; if (prev) prev.focus(); }
+    });
+  });
+
+  const toggle = document.getElementById('thoughtsToggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      showThoughts = !showThoughts;
+      currentItemIdx = 0;
+      renderProjectDetail(proj);
+      renderTimelineContent(proj);
+    });
+  }
+
+  renderTimelineContent(proj);
+}
+
+function selectTimelineItem(el) {
+  const timeline = document.getElementById('timelinePanel');
+  timeline.querySelectorAll('.timeline-item').forEach(v => v.classList.remove('active'));
+  el.classList.add('active');
+  currentItemIdx = parseInt(el.dataset.idx);
+  renderTimelineContent(currentProject);
+}
+
+function renderTimelineContent(proj) {
+  const visible = getVisibleTimeline(proj);
+  const item = visible[currentItemIdx];
+  const content = document.getElementById('contentPanel');
+
+  if (!item) { content.innerHTML = ''; return; }
+  if (item.type === 'private') {
+    content.innerHTML = '<div class="private-detail-lock"><div class="lock-icon">_</div><div>this section is private</div><button class="unlock-btn" onclick="promptUnlock()">unlock</button></div>';
+    return;
+  }
+
+  let html = '';
+  if (item.type === 'release') {
+    html += '<div class="content-panel-header">' +
+      '<div class="version-tag">' + item.version + '</div>' +
+      '<h2 id="versionTitle"></h2>' +
+      '<div class="release-date">' + item.date + '</div>' +
+    '</div>';
+    item.entries.forEach((e, ei) => { html += renderEntry(e, ei); });
+  } else {
+    // Find the last release before this thought
+    let lastRelease = null;
+    for (let i = currentItemIdx - 1; i >= 0; i--) {
+      if (visible[i] && visible[i].type === 'release') { lastRelease = visible[i]; break; }
+    }
+    if (!lastRelease) {
+      for (let i = currentItemIdx + 1; i < visible.length; i++) {
+        if (visible[i] && visible[i].type === 'release') { lastRelease = visible[i]; break; }
+      }
+    }
+    if (lastRelease) {
+      html += '<div class="content-panel-header">' +
+        '<div class="version-tag">' + lastRelease.version + '</div>' +
+        '<h2 id="versionTitle"></h2>' +
+        '<div class="release-date">' + lastRelease.date + '</div>' +
+      '</div>';
+    }
+    html += '<div class="thought-inline" style="animation-delay:0ms">' +
+      '<div class="thought-inline-date">' + item.date + '</div>' +
+      '<div class="thought-inline-text">' + item.text + '</div>' +
+    '</div>';
+  }
+
+  content.innerHTML = html;
+
+  const titleEl = document.getElementById('versionTitle');
+  if (titleEl) {
+    streamText(titleEl, proj.name, 0, 18);
+  }
+
+  content.querySelectorAll('.entry-block').forEach((block, bi) => {
+    const ts = block.querySelector('.entry-title-text');
+    const be = block.querySelector('.entry-body');
+    if (ts) streamText(ts, ts.dataset.text, bi * 120, 14);
+    if (be) streamText(be, be.dataset.text, bi * 120 + 150, 8);
+  });
+
+  content.querySelectorAll('.entry-image img').forEach(img => { img.classList.add('diffuse'); });
+
+  content.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const pre = btn.closest('.code-wrapper').querySelector('pre code');
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = 'copied';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = 'copy'; }, 2000);
+      });
+    });
+  });
+
+  content.querySelectorAll('.entry-image').forEach(el => {
+    el.addEventListener('click', () => openLightbox(el.querySelector('img').src));
+  });
+}
+
+function renderEntry(entry, idx) {
+  const tc = { feat: 'tag-feat', fix: 'tag-fix', perf: 'tag-perf', break: 'tag-break' }[entry.type];
+  const tl = entry.type;
+  let h = '<div class="entry-block" style="animation-delay:' + (idx * 80) + 'ms">' +
+    '<h3><span class="tag ' + tc + '">' + tl + '</span>' +
+    '<span class="entry-title-text" data-text="' + escapeAttr(entry.title) + '"></span></h3>' +
+    '<p class="entry-body" data-text="' + escapeAttr(entry.body) + '"></p>';
+  if (entry.code) {
+    h += '<div class="code-wrapper">' +
+      '<div class="code-toolbar"><span class="code-lang">' + entry.code.lang + '</span>' +
+      '<button class="copy-btn" tabindex="0">copy</button></div>' +
+      '<pre class="code-block"><code>' + syntaxHighlight(entry.code.content) + '</code></pre></div>';
+  }
+  if (entry.image) {
+    h += '<div class="entry-image"><img src="' + entry.image + '" alt="' + escapeAttr(entry.title) + '" loading="lazy"></div>';
+  }
+  return h + '</div>';
+}
+
+// Close handlers
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.getElementById('detailOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeDetail(); });
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  const lightbox = document.getElementById('lightbox');
+  const overlay = document.getElementById('detailOverlay');
+
+  if (e.key === 'Escape') {
+    if (lightbox.classList.contains('active')) closeLightbox();
+    else if (overlay.classList.contains('active')) closeDetail();
+    return;
+  }
+
+  if (overlay.classList.contains('active') && !lightbox.classList.contains('active') && currentProject) {
+    const visible = getVisibleTimeline(currentProject);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentProject && currentItemIdx > 0) {
+        currentItemIdx--;
+        const items = document.querySelectorAll('.timeline-item');
+        items.forEach(v => v.classList.remove('active'));
+        if (items[currentItemIdx]) items[currentItemIdx].classList.add('active');
+        renderTimelineContent(currentProject);
+      }
+    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentProject && currentItemIdx < visible.length - 1) {
+        currentItemIdx++;
+        const items = document.querySelectorAll('.timeline-item');
+        items.forEach(v => v.classList.remove('active'));
+        if (items[currentItemIdx]) items[currentItemIdx].classList.add('active');
+        renderTimelineContent(currentProject);
+      }
+    }
+    return;
+  }
+
+  const cards = document.querySelectorAll('.project-card');
+  if (cards.length === 0) return;
+  const focused = document.activeElement;
+  const focusedIdx = Array.from(cards).indexOf(focused);
+
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (focusedIdx >= 0 && focusedIdx < cards.length - 1) { e.preventDefault(); cards[focusedIdx + 1].focus(); }
+    else if (focusedIdx === -1) { e.preventDefault(); cards[0].focus(); }
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    if (focusedIdx > 0) { e.preventDefault(); cards[focusedIdx - 1].focus(); }
+  }
+});
+
+function closeDetail() {
+  currentProject = null;
+  currentThought = null;
+  document.getElementById('detailOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('active');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+
+document.getElementById('lightbox').addEventListener('click', closeLightbox);
+document.querySelector('.lightbox-close').addEventListener('click', e => { e.stopPropagation(); closeLightbox(); });
+
+// ==================================================================
+// PRIVATE CONTENT
+// ==================================================================
+const WORKER_URL = ''; // Leave empty for same-origin (Pages Functions), or set to external worker URL
+
+function isUnlocked() {
+  return !!sessionStorage.getItem('_auth_token');
+}
+
+function renderPrivateLock(type) {
+  const contentPanel = document.getElementById('contentPanel');
+  const timelinePanel = document.getElementById('timelinePanel');
+  contentPanel.innerHTML = '<div class="private-detail-lock">' +
+    '<div class="lock-icon">_</div>' +
+    '<div>this ' + type + ' is private</div>' +
+    '<button class="unlock-btn" id="unlockBtn">unlock</button>' +
+    '</div>';
+  timelinePanel.innerHTML = '';
+  document.getElementById('unlockBtn').addEventListener('click', promptUnlock);
+}
+
+function promptUnlock() {
+  const code = prompt('invite code');
+  if (!code) return;
+  fetch(WORKER_URL + '/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.token) {
+      sessionStorage.setItem('_auth_token', data.token);
+      // Reload private content from worker
+      loadPrivateContent();
+    } else {
+      alert(data.error || 'invalid');
+    }
+  })
+  .catch(() => alert('network error'));
+}
+
+function downloadPrivateFile(url, name) {
+  const token = sessionStorage.getItem('_auth_token');
+  if (!token) { promptUnlock(); return; }
+  fetch(WORKER_URL + '/' + url, {
+    headers: { 'Authorization': 'Bearer ' + token },
+  })
+  .then(r => { if (!r.ok) throw new Error(); return r.blob(); })
+  .then(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  })
+  .catch(() => alert('download failed'));
+}
+
+function loadPrivateContent() {
+  const token = sessionStorage.getItem('_auth_token');
+  if (!token) return;
+  fetch(WORKER_URL + '/private', {
+    headers: { 'Authorization': 'Bearer ' + token },
+  })
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(data => {
+    // data is { tier: { items: [...], patches: { id: {...} } }, ... }
+    for (const [tier, tierData] of Object.entries(data)) {
+      // Full items: replace stubs
+      (tierData.items || []).forEach(item => {
+        const pIdx = projects.findIndex(x => x.id === item.id);
+        if (pIdx !== -1) { Object.assign(projects[pIdx], item, { private: false, access: undefined }); return; }
+        const tIdx = thoughts.findIndex(x => x.id === item.id);
+        if (tIdx !== -1) Object.assign(thoughts[tIdx], item, { private: false, access: undefined });
+      });
+
+      // Patches: merge private blocks into existing items
+      for (const [itemId, patch] of Object.entries(tierData.patches || {})) {
+        const proj = projects.find(x => x.id === itemId);
+        if (proj) {
+          applyProjectPatch(proj, patch, tier);
+          continue;
+        }
+        const thought = thoughts.find(x => x.id === itemId);
+        if (thought) {
+          applyThoughtPatch(thought, patch, tier);
+        }
+      }
+    }
+    // Re-render cards
+    rebuildCards();
+    // Re-open current item if viewing one
+    if (currentProject) openProject(currentProject);
+    else if (currentThought) openThought(currentThought);
+  })
+  .catch(() => { sessionStorage.removeItem('_auth_token'); });
+}
+
+function applyProjectPatch(proj, patch, tier) {
+  // Replace private timeline placeholders matching this tier
+  if (patch.timeline && patch.timeline.length) {
+    let pi = 0;
+    proj.timeline = proj.timeline.map(item => {
+      if (item.type === 'private' && item.access === tier && pi < patch.timeline.length) return patch.timeline[pi++];
+      return item;
+    });
+  }
+  if (proj.privateAccess) {
+    proj.privateAccess = proj.privateAccess.filter(t => t !== tier);
+    if (!proj.privateAccess.length) delete proj.privateAccess;
+  }
+}
+
+function applyThoughtPatch(thought, patch, tier) {
+  if (patch.content && patch.content.length) {
+    let pi = 0;
+    thought.content = thought.content.map(block => {
+      if (block.type === 'private' && block.access === tier && pi < patch.content.length) return patch.content[pi++];
+      return block;
+    });
+  }
+  if (patch.downloads && patch.downloads.length) {
+    let di = 0;
+    thought.downloads = (thought.downloads || []).map(dl => {
+      if (dl.type === 'private' && dl.access === tier && di < patch.downloads.length) return patch.downloads[di++];
+      return dl;
+    });
+  }
+  if (thought.privateAccess) {
+    thought.privateAccess = thought.privateAccess.filter(t => t !== tier);
+    if (!thought.privateAccess.length) delete thought.privateAccess;
+  }
+}
+
+function rebuildCards() {
+  const grid = document.getElementById('projectsGrid');
+  grid.innerHTML = '';
+  projects.forEach((proj, i) => {
+    const card = document.createElement('div');
+    card.className = 'project-card visible' + (proj.private ? ' private-blur' : '');
+    card.tabIndex = 0;
+    card.dataset.idx = i;
+    card.innerHTML =
+      (proj.private ? '<span class="private-badge">private</span>' : (proj.privateAccess ? '<span class="private-badge">+private</span>' : '')) +
+      '<div class="card-image"><img src="' + proj.image + '" alt="' + proj.name + '" loading="lazy"></div>' +
+      '<div class="card-body">' +
+        '<div class="card-name">' + proj.name + ' <span class="card-version">' + proj.latestVersion + '</span></div>' +
+        '<div class="card-desc">' + proj.desc + '</div>' +
+        '<div class="card-footer">' +
+          '<span class="updated">' + proj.updated + '</span>' +
+          '<div class="card-links"><span class="card-arrow">-></span></div>' +
+        '</div>' +
+      '</div>';
+    card.addEventListener('click', () => openProject(proj));
+    grid.appendChild(card);
+  });
+  const thoughtsList = document.getElementById('thoughtsList');
+  thoughtsList.innerHTML = '';
+  thoughts.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'thought-card' + (t.private ? ' private-blur' : '');
+    card.tabIndex = 0;
+    let h = (t.private ? '<span class="private-badge">private</span>' : (t.privateAccess ? '<span class="private-badge">+private</span>' : '')) +
+      '<div class="thought-date">' + t.date + '</div>' +
+      (t.title ? '<div class="thought-title">' + t.title + '</div>' : '') +
+      '<div class="thought-preview">' + t.body + '</div>';
+    if (t.tags && t.tags.length) h += '<div class="thought-tags">' + t.tags.map(tag => '<span class="thought-tag">' + tag + '</span>').join('') + '</div>';
+    h += '<div class="thought-card-footer"><span class="card-arrow">-></span></div>';
+    card.innerHTML = h;
+    card.addEventListener('click', () => openThought(t));
+    thoughtsList.appendChild(card);
+  });
+}
+
+// Auto-unlock if token exists from previous session tab
+if (isUnlocked()) loadPrivateContent();
+
+// ==================================================================
+// CHAT
+// ==================================================================
+const CHAT_WORKER_URL = WORKER_URL;
+
+const logoWrap = document.getElementById('logoWrap');
+const logoInput = document.getElementById('logoInput');
+const headerChatPanel = document.getElementById('headerChatPanel');
+
+const heroChat = {
+  input: logoInput,
+  panel: document.getElementById('heroChatPanel'),
+  clear: document.getElementById('heroChatClear'),
+  history: [],
+};
+const detailChatDrop = document.getElementById('detailChatDrop');
+const detailChatState = {
+  input: document.getElementById('detailChatInput'),
+  panel: document.getElementById('detailChatPanel'),
+  clear: document.getElementById('detailChatClear'),
+  wrapper: detailChatDrop,
+  history: [],
+};
+
+function getSiteContext() {
+  const summary = projects.map(p => {
+    const releases = (p.timeline || []).filter(t => t.type === 'release');
+    return `Project: ${p.name} (${p.latestVersion}) - ${p.desc}\nReleases: ${releases.map(r => r.version + ' (' + r.date + '): ' + (r.entries||[]).map(e => e.type + ': ' + e.title).join(', ')).join('\n')}`;
+  }).join('\n\n');
+  const thoughtSummary = thoughts.map(t => `Thought: "${t.title}" (${t.date}) - ${(t.body||'').slice(0,150)}`).join('\n');
+  return { type: 'site', data: summary + '\n\n' + thoughtSummary };
+}
+
+function getProjectContext(proj) {
+  return { type: 'project', data: JSON.stringify(proj, null, 1) };
+}
+
+function getThoughtContext(thought) {
+  return { type: 'thought', data: JSON.stringify(thought, null, 1) };
+}
+
+function renderMarkdown(text) {
+  return text
+    .replace(/```(\w*)\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(.+)$/, '<p>$1</p>');
+}
+
+function getInputVal(el) { return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value : el.textContent; }
+function setInputVal(el, v) { if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = v; else el.textContent = v; }
+
+async function sendChat(chatState, context) {
+  const msg = getInputVal(chatState.input).trim();
+  if (!msg) return;
+
+  setInputVal(chatState.input, '');
+  chatState.panel.classList.add('open');
+  if (chatState.wrapper) chatState.wrapper.classList.add('open');
+
+  const userEl = document.createElement('div');
+  userEl.className = 'chat-msg user';
+  userEl.textContent = msg;
+  chatState.panel.appendChild(userEl);
+
+  const typing = document.createElement('div');
+  typing.className = 'chat-typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  chatState.panel.appendChild(typing);
+  chatState.panel.scrollTop = chatState.panel.scrollHeight;
+
+  chatState.history.push({ role: 'user', content: msg });
+
+  try {
+    const res = await fetch(CHAT_WORKER_URL + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: msg,
+        context,
+        history: chatState.history.slice(-10),
+      }),
+    });
+
+    typing.remove();
+    const data = await res.json();
+
+    if (!res.ok) {
+      const errEl = document.createElement('div');
+      errEl.className = 'chat-msg error';
+      errEl.textContent = data.error || 'something went wrong';
+      chatState.panel.appendChild(errEl);
+    } else {
+      const aEl = document.createElement('div');
+      aEl.className = 'chat-msg assistant';
+      aEl.innerHTML = renderMarkdown(data.reply);
+      chatState.panel.appendChild(aEl);
+      chatState.history.push({ role: 'assistant', content: data.reply });
+    }
+  } catch (err) {
+    typing.remove();
+    const errEl = document.createElement('div');
+    errEl.className = 'chat-msg error';
+    errEl.textContent = 'network error';
+    chatState.panel.appendChild(errEl);
+  }
+
+  chatState.panel.scrollTop = chatState.panel.scrollHeight;
+}
+
+function clearChat(chatState) {
+  chatState.panel.innerHTML = '';
+  chatState.panel.classList.remove('open');
+  if (chatState.wrapper) chatState.wrapper.classList.remove('open');
+  chatState.history = [];
+}
+
+// Logo chat — start typing anywhere on main page to activate
+function activateLogoChat() {
+  logoWrap.classList.add('typing');
+  logoInput.focus();
+}
+
+function deactivateLogoChat() {
+  if (!logoInput.textContent && !heroChat.panel.classList.contains('open')) {
+    logoWrap.classList.remove('typing');
+    headerChatPanel.classList.remove('open');
+  }
+}
+
+
+logoWrap.addEventListener('click', activateLogoChat);
+
+// Type anywhere on main page to start chatting (not in overlays/inputs)
+document.addEventListener('keydown', e => {
+  if (document.getElementById('detailOverlay').classList.contains('active')) return;
+  if (document.getElementById('termsOverlay').classList.contains('active')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key.length === 1 && !e.key.match(/[^\S ]/)) {
+    activateLogoChat();
+  }
+});
+
+logoInput.addEventListener('blur', () => setTimeout(deactivateLogoChat, 150));
+
+logoInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && logoInput.textContent.trim()) {
+    e.preventDefault();
+    headerChatPanel.classList.add('open');
+    sendChat(heroChat, getSiteContext());
+    logoInput.textContent = '';
+    logoWrap.classList.remove('typing');
+  }
+  if (e.key === 'Escape') {
+    logoInput.textContent = '';
+    logoInput.blur();
+    logoWrap.classList.remove('typing');
+    if (!heroChat.panel.classList.contains('open')) {
+      headerChatPanel.classList.remove('open');
+    }
+  }
+});
+
+heroChat.clear.addEventListener('click', () => {
+  clearChat(heroChat);
+  logoInput.textContent = '';
+  logoWrap.classList.remove('typing');
+  headerChatPanel.classList.remove('open');
+});
+
+// Detail chat
+detailChatState.input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && getInputVal(detailChatState.input).trim()) {
+    e.preventDefault();
+    const ctx = currentProject ? getProjectContext(currentProject) : currentThought ? getThoughtContext(currentThought) : getSiteContext();
+    sendChat(detailChatState, ctx);
+  }
+  if (e.key === 'Escape') {
+    setInputVal(detailChatState.input, '');
+    detailChatState.input.blur();
+  }
+});
+detailChatState.clear.addEventListener('click', () => clearChat(detailChatState));
+
+// Route keyboard to detail chat when overlay is open
+document.addEventListener('keydown', e => {
+  const overlay = document.getElementById('detailOverlay');
+  if (!overlay.classList.contains('active')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape' || e.key.startsWith('Arrow')) return;
+  if (e.key.length === 1) {
+    detailChatState.input.focus();
+  }
+});
+
+// Clear detail chat and auto-focus when switching views
+{
+  const _openProject = openProject;
+  openProject = function(proj) {
+    _openProject(proj);
+    clearChat(detailChatState);
+  };
+  const _openThought = openThought;
+  openThought = function(thought) {
+    _openThought(thought);
+    clearChat(detailChatState);
+  };
+  const _closeDetail = closeDetail;
+  closeDetail = function() {
+    _closeDetail();
+    clearChat(detailChatState);
+  };
+}
+</script>
+</body>
+</html>

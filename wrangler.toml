@@ -1,0 +1,28 @@
+name = "changelog"
+pages_build_output_dir = "dist"
+
+[vars]
+# Configure your LLM backend (any OpenAI-compatible API)
+LLM_URL = ""       # e.g. "https://api.groq.com/openai/v1/chat/completions"
+LLM_MODEL = ""     # e.g. "llama-3.3-70b-versatile"
+LLM_MAX_TOKENS = "1024"
+MAX_REQUESTS_PER_MINUTE = "10"
+MAX_REQUESTS_PER_DAY = "100"
+
+[[kv_namespaces]]
+binding = "PRIVATE_DATA"
+id = "YOUR_KV_NAMESPACE_ID"
+
+[[r2_buckets]]
+binding = "PRIVATE_FILES"
+bucket_name = "YOUR_R2_BUCKET_NAME"
+
+# Setup:
+# 1. Create KV namespace:  wrangler kv namespace create PRIVATE_DATA
+# 2. Create R2 bucket:     wrangler r2 bucket create changelog-private
+# 3. Paste the ids above
+# 4. Set secrets:
+#    wrangler pages secret put LLM_API_KEY
+#    wrangler pages secret put ADMIN_KEY
+# 5. Deploy:
+#    wrangler pages deploy dist/
